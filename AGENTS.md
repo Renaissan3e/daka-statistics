@@ -49,6 +49,18 @@ Netlify 会在返回的 HTML 里插入**仓库中并不存在的内容**。比�
 
 学生数据只存在于使用者自己的浏览器（`localStorage` 存设置，IndexedDB 数据库 `dakaStats` → `session` → `current` 存导入数据）。页面代码中没有任何 `fetch` / `XMLHttpRequest` / `sendBeacon` / WebSocket，也没有表单提交，**没有上传数据的能力**。服务器上的 `index.html` 永远是个不含数据的空壳。
 
+### 2.5 行尾一律 LF
+
+仓库设置了 `core.autocrlf = true`，并在 `.gitattributes` 中声明 `* text=auto eol=lf`，**仓库内与工作区统一使用 LF**。
+
+**历史教训**：2026-10-16 之前没有 `.gitattributes`，`git checkout` 会把 `index.html` 换成 CRLF。结果「线上 vs 本地」字节比对出现 **4,723 处差异——正好等于文件行数**，极易被误判成线上代码不一致（而这正是 2.3 节要避免的那类混乱）。
+
+**判别口诀**：比对线上与本地时，若差异数**恰好等于文件行数**，先怀疑行尾，不要当成代码问题。先把本地归一化再比：
+
+```powershell
+(Get-Content index.html -Raw) -replace "`r`n", "`n"
+```
+
 ## 3. 代码结构
 
 `index.html` 是单一自包含文件，约 4723 行 / 1.1 MB：
