@@ -1,5 +1,5 @@
 # 行尾统一为 LF
 # 仓库设置了 core.autocrlf = true。若不声明，git 会在 checkout 时把文本文件
 # 转成 CRLF，导致「线上 vs 本地」字节比对出现正好等于行数的假差异。
-# 详见 AGENTS.md 第 2.5 节。
+# 详见 AGENTS.md「行尾一律 LF」一节。
 * text=auto eol=lf
