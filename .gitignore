@@ -1,0 +1,16 @@
+# 操作系统产生的文件
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Office / 编辑器临时文件
+~$*
+*.tmp
+*.bak
+*.swp
+
+# 编辑器与 IDE 配置
+.vscode/
+.idea/
+*.code-workspace
