@@ -1414,9 +1414,9 @@
           <h4>显示效果</h4>
 
           <div class="adv-sec">
-            <div class="adv-sub" data-tip="只影响页面的品牌色、表头与姓名列底色，不影响统计结果，也不影响下方自定义的单元格配色。">页面主题</div>
+            <div class="adv-sub" data-tip="决定主色，以及表头与姓名列的底色（后两者同时用于页面与导出的 Excel）；不影响统计结果，也不影响下方自定义的单元格配色。">配色主题</div>
             <div class="setting-row">
-              <label for="theme" data-tip="只影响页面的品牌色、表头与姓名列底色；不影响统计结果，也不影响下方自定义的单元格配色。">主题</label>
+              <label for="theme" data-tip="决定主色，以及表头与姓名列的底色（后两者同时用于页面与导出的 Excel）；不影响统计结果，也不影响下方自定义的单元格配色。">主题</label>
               <select id="theme">
                 <option value="default" selected>科技蓝</option>
                 <option value="green">清新绿</option>
@@ -1473,7 +1473,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
         <span id="copyMdLabel">复制 Markdown</span>
       </button>
-      <button id="exportBtn" class="secondary small" disabled title="把所有班级导出到同一个 Excel 文件，每个班级为独立表格（该文件本质是 HTML 表格，Excel/WPS 打开时若提示「格式与扩展名不一致」，选择「是」继续即可）">
+      <button id="exportBtn" class="secondary small" disabled title="把所有班级导出到同一个 Excel 文件（.xlsx），每个班级为独立工作表；工作表顶部会写明统计口径与各颜色的含义">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
         导出 Excel
       </button>
@@ -2358,7 +2358,7 @@ function renderInfo(cfg) {
   const box = document.getElementById('rulesText');
   if (box) {
     box.innerHTML = '<ul>' + items.map(t => `<li>${escapeHtml(t)}</li>`).join('') + '</ul>' +
-      '<div class="rules-warn">以上规则同时适用于页面表格、导出的 Excel 与复制的 Markdown。导出的 Excel 会在表格顶部写明每种颜色代表什么，可直接发给家长阅读。</div>';
+      '<div class="rules-warn">以上规则同时适用于页面表格、导出的 Excel 与复制的 Markdown；其中「高质量线」只用于复制的 Markdown。导出的 Excel 会在表格顶部写明每种颜色代表什么，可直接发给家长阅读。</div>';
   }
   const brief = document.getElementById('rulesBrief');
   if (brief) brief.textContent = ruleBrief(cfg);
@@ -3390,7 +3390,7 @@ function ensureExcelJS() {
   }
   return Promise.reject(new Error(
     '内置的 ExcelJS 未能正常初始化，无法导出 Excel。'
-    + '请确认本 HTML 文件完整下载（内嵌的 ExcelJS 部分约 926 KB），不要在传输中被截断。'));
+    + '请确认本 HTML 文件完整下载（其中内嵌的 ExcelJS 等第三方库约 920 KB），不要在传输中被截断。'));
 }
 
 function argb(hex) {
