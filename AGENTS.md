@@ -27,9 +27,23 @@ Netlify 自 2026-07-28 起把新建团队的默认值改成「新项目私有」
 
 ### 2.3 Netlify 自动注入的内容
 
-公开项目上 Netlify 会自动注入两处：`netlify.new` 宣传注释、`/.netlify/scripts/hud` 角标脚本。
+Netlify 会在返回的 HTML 里插入**仓库中并不存在的内容**。比对线上版本与本地版本时，**先排除这些**，其余应当逐字节一致。
 
-比对线上版本与本地版本时，**先排除这两处**，其余应当逐字节一致。
+**正式站**（`daka-statistics.netlify.app`，2026-10-16 实测）：
+
+| 注入内容 | 位置 | 说明 |
+|---|---|---|
+| `<!-- netlify.new ... -->` 注释 | 文档开头 | 纯注释，不可见、无副作用 |
+| `/.netlify/scripts/hud` 脚本 | 文档末尾 | 「Powered by Netlify」角标脚本。已在项目设置里关闭角标，故当前**不再出现** |
+
+**Deploy Preview** 另有**预览专用**注入，正式站没有：
+
+| 注入内容 | 位置 | 说明 |
+|---|---|---|
+| `<div data-netlify-deploy-id="…" data-netlify-site-id="…" data-vcs="github" style="position:fixed">` | `</body>` 之前 | 预览评论工具的挂载点 |
+| `<script async src="/.netlify/scripts/cdp"></script>` | `</body>` 之后 | 预览协作脚本 |
+
+实测：预览站比本地文件多 4 行，全部来自上表这两项。预览站控制台里的 `ERR_CONNECTION_CLOSED` 报错通常也来自 `/.netlify/scripts/cdp`，**不是页面本身的问题**——正式站的外部脚本数为 0、控制台报错为 0。
 
 ### 2.4 页面本身不含任何数据
 
