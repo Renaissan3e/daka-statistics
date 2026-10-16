@@ -342,7 +342,6 @@
 
   /* 配色行 */
   .setting-row.color-row { grid-template-columns: minmax(0, 1fr) auto; }
-  /* grid 会盖掉 [hidden]，需显式声明 */
   .setting-row.color-row[hidden] { display: none; }
   .setting-row.color-row > label.check { grid-column: 1; }
   .setting-row.color-row > input[type="color"] { grid-column: 2; justify-self: end; }
@@ -633,7 +632,6 @@
     background: #fff;
   }
   .cf-pill:hover { border-color: var(--primary); }
-  /* .on 由 JS 同步，兼容不支持 :has() 的浏览器 */
   .cf-pill.on,
   .cf-pill:has(input:checked) {
     background: #eef4ff;
@@ -2415,7 +2413,6 @@ function getDateRange(className, ownDates) {
   let lo = r.from, hi = r.to;
   if (lo != null && !keys.includes(lo)) lo = null;
   if (hi != null && !keys.includes(hi)) hi = null;
-  /* lo / hi 为 null 表示「不限」，单边端点不补成对边 */
   if (lo != null && hi != null && lo > hi) { const t = lo; lo = hi; hi = t; }
   if (lo != null && hi != null && lo === keys[0] && hi === keys[keys.length - 1]) { lo = null; hi = null; }
   if (lo === r.from && hi === r.to) return { from: lo, to: hi };
@@ -2929,7 +2926,6 @@ function renderClassFilter() {
 }
 
 /* 班级名推断与重命名 */
-/* ClassIn 文件名形如「平台_活动_机构_学期_班级名_时间戳.csv」，取末段班级名，避免多班被合并 */
 const EXPORT_TS_RE = /^\d{6,}$/;
 function tidyClassName(s) {
   return String(s == null ? '' : s)
@@ -3480,7 +3476,6 @@ function buildColumnPlan(cfg, showDates, dateTaskTypes) {
   return { summaryMode, cols, dayGroups, taskList, count: cols.length };
 }
 
-/* ExcelJS 视列宽 9 为默认值会丢弃整列，补列级格式强制写入 <cols> */
 const EXCELJS_DEFAULT_WIDTH = 9;
 
 /* 写入列宽 */
@@ -3570,7 +3565,6 @@ function writeHeader(ws, plan, theme, rowIdx) {
   ws.mergeCells(rowIdx, 1, lastRow, 1);
   ws.getCell(rowIdx, 1).alignment = { horizontal: 'center', vertical: 'middle' };
 
-  /* 右侧统计列只合并自身上下两格；跨到最后一列会吞掉后面的表头文字 */
   for (const kind of ['totalDays', 'average', 'rightName']) {
     const index = plan.cols.findIndex(c => c.kind === kind);
     if (index === -1) continue;
