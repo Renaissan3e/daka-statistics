@@ -17,6 +17,8 @@
    git commit -m "<简洁的中文说明>"
    git push
    ```
+   `main` 分支已连到 Netlify，推送后网络会自动重新部署（约 1 分钟）。
+5. **验**：部署完成后，用 `webfetch` 打开线上网址确认新版本真的生效了（看到改动后的内容/版本号），然后把线上网址报给用户。不要只凭"推送成功"就说上线完成。
 
 用户要求"撤销"或"回滚"时，用 `git revert` / `git restore` 处理，不要用 `git push --force`。
 
@@ -25,6 +27,13 @@
 - 远程：`origin` → https://github.com/Renaissan3e/daka-statistics
 - 分支：`main`
 - 可见性：**私有**。仓库内含学生成绩数据，不要改公开，也不要把数据拷到别处。
+
+## 托管信息
+
+- 平台：Netlify，站点名 `daka-statistics`，公开网址 https://daka-statistics.netlify.app
+- 部署方式：Netlify 关联本仓库的 `main` 分支，**推送即自动部署**，无需手动上传文件。
+- 配置在 `netlify.toml`：无构建步骤，发布目录为仓库根目录（`.`）。
+- 该站点**没有访问口令**，靠网址保密；`netlify.toml` 里已加 `X-Robots-Tag: noindex` 防止被搜索引擎收录。网页里的学生成绩数据不要添加到仓库（数据由使用者在浏览器里导入，不进版本库）。
 
 ## 项目约定
 

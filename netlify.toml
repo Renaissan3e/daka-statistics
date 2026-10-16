@@ -1,0 +1,11 @@
+# 纯静态单文件网页：没有构建步骤，仓库根目录就是发布目录
+[build]
+  publish = "."
+
+# 页面含学生成绩数据，不希望被搜索引擎收录
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
