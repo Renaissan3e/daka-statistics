@@ -13,7 +13,7 @@
     --col-task: 64px;
     --col-sum: 72px;
     --col-task-sum: 84px;
-    /* 吸顶导航实测高度，由 JS 写入，供下方吸顶元素定位 */
+    /* 吸顶导航高度 */
     --nav-h: 48px;
     --header-bg: #2563eb;
     --header-fg: #ffffff;
@@ -23,7 +23,7 @@
     --warn-fg: #92400e;
     --bad-bg: #fee2e2;
     --bad-fg: #b91c1c;
-    /* 状态色文字的默认值 */
+    /* 状态文字色 */
     --state-pass-fg: #15803d;
     --state-warn-fg: #92400e;
     --state-miss-fg: #b91c1c;
@@ -44,7 +44,7 @@
     font-size: 14px;
     line-height: 1.6;
   }
-  /* 跳到主要内容：默认隐藏，键盘聚焦时显示 */
+  /* 跳到主要内容 */
   .skip-link {
     position: absolute;
     left: -9999px;
@@ -133,7 +133,7 @@
   .card-title .card-extra { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--muted); }
   .card-title button { flex: none; }
 
-  /* 统计设置：常用项 */
+  /* 常用项 */
   .core-bar {
     display: flex;
     flex-wrap: wrap;
@@ -167,7 +167,7 @@
   .adv-toggle .chev { display: inline-block; font-size: 9px; transition: transform .2s; }
   .adv-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
 
-  /* 层级：L1 .core-title → L2 .adv-card > h4 → L3 .adv-sec > .adv-sub → .setting-row */
+  /* 标题层级 */
   .core-title {
     display: flex;
     align-items: center;
@@ -222,12 +222,11 @@
     background: var(--primary);
     flex: none;
   }
-  /* 小节：同卡片内用虚线分隔 */
+  /* 小节 */
   .adv-sec { min-width: 0; }
   .adv-sec + .adv-sec { margin-top: 13px; padding-top: 12px; border-top: 1px dashed #e7ecf4; }
   .adv-sec > .link-group:last-child,
   .adv-sec > .sort-list:last-child { margin-bottom: 0; }
-  /* 卡片变宽，限宽避免控件在大屏里被拉散 */
   .adv-sec .setting-row { grid-template-columns: 104px minmax(0, 300px); }
   .adv-sec .setting-row.color-row { grid-template-columns: minmax(0, 300px) auto; }
   .adv-sec .sort-row { grid-template-columns: 78px minmax(0, 280px) 24px; }
@@ -279,13 +278,13 @@
     font-size: 15px;
     line-height: 1;
     justify-self: end;
-    justify-content: center;   /* 全局 button 未设 justify-content，× 会靠左 */
+    justify-content: center;
   }
   .sort-row .sort-del:hover { background: #fef2f2; border-color: #fecaca; color: #b91c1c; transform: none; }
   .sort-row .sort-del:disabled { background: #f8fafc; border-color: var(--border); color: #cbd5e1; }
   .sort-add { margin-bottom: 0; }
   .sort-add:disabled { opacity: .55; }
-  /* 参与表单与配置读写，但不显示 */
+  /* 隐藏控件 */
   input[type="text"].visually-hidden {
     position: absolute;
     width: 1px;
@@ -302,7 +301,7 @@
     position: relative;
     padding-right: 19px;
   }
-  /* 勾选项独占整行 */
+  /* 独占整行 */
   .setting-row > label.check {    grid-column: 1 / -1;
     display: flex;
     align-items: center;
@@ -343,7 +342,6 @@
 
   /* 配色行 */
   .setting-row.color-row { grid-template-columns: minmax(0, 1fr) auto; }
-  /* display:grid 会盖掉浏览器默认的 [hidden]，需显式声明 */
   .setting-row.color-row[hidden] { display: none; }
   .setting-row.color-row > label.check { grid-column: 1; }
   .setting-row.color-row > input[type="color"] { grid-column: 2; justify-self: end; }
@@ -400,7 +398,7 @@
   input[type="number"] { width: 74px; }
   input[type="text"] { width: 100%; }
   select { min-width: 118px; cursor: pointer; }
-  /* 统一复选框对齐 */
+  /* 复选框对齐 */
   input[type="checkbox"] {
     accent-color: var(--primary);
     width: 15px;
@@ -516,7 +514,6 @@
     border-radius: 10px;
     background: #fafbfd;
   }
-  /* 无文件时，占位文字与「清空」按钮上下居中对齐 */
   .file-row:not(:has(.file-chip)) { align-items: center; }
   .file-row .file-list { flex: 1; min-width: 0; }
   .file-row button { flex: none; align-self: center; white-space: nowrap; }
@@ -635,7 +632,6 @@
     background: #fff;
   }
   .cf-pill:hover { border-color: var(--primary); }
-  /* .on 由 JS 同步，作为不支持 :has() 的旧浏览器的回退 */
   .cf-pill.on,
   .cf-pill:has(input:checked) {
     background: #eef4ff;
@@ -722,7 +718,7 @@
   .stat-chip.bad b { color: var(--state-miss-fg); }
   .view-info { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
 
-  /* 各班汇总（默认收起） */
+  /* 各班汇总 */
   .overview {
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -742,7 +738,6 @@
     font-weight: 700;
     color: var(--primary);
     display: flex;
-    /* 基线对齐：缩略信息换行时，标题与提示仍钉在第一行 */
     align-items: baseline;
     gap: 4px 8px;
     flex-wrap: wrap;
@@ -750,7 +745,6 @@
   .overview > summary:hover { background: #eef4ff; }
   .overview > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
   .overview:not([open]) > summary { border-bottom: none; }
-  /* 收起时用一行摘要代替整张表 */
   .overview-mini {
     display: flex;
     flex-wrap: wrap;
@@ -897,7 +891,7 @@
     font-size: 13px;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-    /* 固定列宽：同一层级的列宽度一致，不再随文本长短变化 */
+    /* 固定列宽 */
     table-layout: fixed;
   }
   table.result th, table.result td {
@@ -940,7 +934,6 @@
     min-width: 92px;
     transition: background .3s;
   }
-  /* 姓名列表头与其余表头保持一致，也与导出的 Excel 一致 */
   table.result thead th.name { background: var(--header-bg); color: var(--header-fg); box-shadow: none; z-index: 6; }
   table.result td.name-right {
     background: var(--name-bg);
@@ -953,9 +946,8 @@
   tbody tr:hover td.name { filter: brightness(.97); }
   td.gsep, th.gsep { border-left: 2px solid #d7dee8; }
   thead th.gsep { border-left-color: rgba(255,255,255,.4); }
-  /* 相邻日期交替显示 */
+  /* 日期交替底色 */
   table.result thead th.dr-alt { box-shadow: inset 0 0 0 999px rgba(0,0,0,.075); }
-  /* 单元格颜色由配色设置控制 */
   td.toned { font-weight: 600; }
   td.toned.sum { font-weight: 700; }
   td.sum, th.sum { border-left: 2px solid #d7dee8; }
@@ -970,7 +962,7 @@
   .empty-title { font-size: 14px; font-weight: 600; color: #4b5563; }
   .empty-hint { font-size: 12px; margin-top: 4px; }
 
-  /* 班级切换与搜索所在的吸顶栏，紧贴表头上方 */
+  /* 吸顶栏 */
   .table-bar {
     position: sticky;
     top: var(--nav-h);
@@ -986,7 +978,7 @@
     border-radius: 12px;
     box-shadow: 0 6px 18px -14px rgba(16,24,40,.5);
   }
-  /* 班级切换标签：边框与吸顶由外层 .table-bar 提供 */
+  /* 班级标签 */
   .class-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -997,7 +989,7 @@
   }
   .class-tabs:empty { display: none; }
   .table-bar .legend { flex: 0 1 auto; gap: 12px; }
-  /* 搜索框固定在最右 */
+  /* 搜索框 */
   .table-bar .search-box { flex: 0 1 230px; max-width: 280px; margin-left: auto; }
   .class-tabs-label {
     font-size: 12px;
@@ -1140,7 +1132,7 @@
 
   /* 响应式 */
   @media (max-width: 900px) {
-    /* 高级设置转单列，控件放开占满整行 */
+    /* 高级设置转单列 */
     .adv-grid { grid-template-columns: 1fr; }
     .adv-sec .setting-row { grid-template-columns: 104px minmax(0, 1fr); }
     .adv-sec .setting-row.color-row { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1155,20 +1147,20 @@
   @media (max-width: 768px) {
     .container { padding: 12px 10px 40px; }
     .card { padding: 14px; border-radius: 12px; }
-    /* 取消班级栏吸顶，避免与导航、表头三层堆叠 */
+    /* 取消班级栏吸顶 */
     .table-bar { position: static; }
-    /* 移动端表格随页面滚动，表头吸顶时必须避开吸顶导航，否则会被整行盖住 */
+    /* 移动端表头吸顶 */
     table.result thead th { top: var(--nav-h); }
     table.result thead tr:nth-child(2) th { top: calc(var(--nav-h) + 34px); }
     .table-bar .search-box { flex: 1 1 100%; max-width: none; margin-left: 0; }
-    /* 空间紧张，隐藏引导文字（完整说明见悬停提示） */
+    /* 隐藏引导文字 */
     .overview-hint { display: none; }
     .settings-actions button { flex: 1 1 auto; justify-content: center; }
     .scroll-hint { display: block; }
     .topnav-inner { padding: 6px 10px; gap: 8px; }
     .topnav-status { display: none; }
     .page-title { font-size: 19px; }
-    /* 辅助文字在移动端统一 +1px */
+    /* 辅助文字 +1px */
     .tab-meta, .tab-cut, .c-cut, .c-days, .dt-hint, .cf-hint,
     .legend, .stat-chip.range span { font-size: 12px; }
   }
@@ -1197,9 +1189,9 @@
     .table-group { border: 1px solid #999; border-radius: 0; overflow: visible; }
     .table-group + .table-group { page-break-before: always; }
     table.result thead th { position: static; }
-    /* 姓名列不再吸顶，避免错位 */
+    /* 姓名列不吸顶 */
     table.result td.name, table.result th.name { position: static; box-shadow: none; }
-    /* 按内容自适应，避免长姓名被省略号截断 */
+    /* 按内容自适应 */
     table.result { table-layout: auto; }
     table.result th, table.result td { overflow: visible; text-overflow: clip; }
     table.result thead { display: table-header-group; }
@@ -1315,7 +1307,7 @@
     <div class="adv-panel" id="advPanel" hidden>
       <div class="adv-grid">
 
-        <!-- L2：统计口径 · 决定统计结果本身的算法与门槛 -->
+        <!-- L2：统计口径 -->
         <div class="adv-card">
           <h4>统计口径</h4>
 
@@ -1352,7 +1344,7 @@
           </div>
         </div>
 
-        <!-- L2：名单整理 · 决定同一行怎么取值、行与行怎么排 -->
+        <!-- L2：名单整理 -->
         <div class="adv-card">
           <h4>名单整理</h4>
 
@@ -1383,7 +1375,7 @@
           </div>
         </div>
 
-        <!-- L2：表格内容 · 决定表格有哪些列、每个格子放什么 -->
+        <!-- L2：表格内容 -->
         <div class="adv-card">
           <h4>表格内容</h4>
 
@@ -1417,7 +1409,7 @@
           </div>
         </div>
 
-        <!-- L2：显示效果 · 只影响外观，不改变任何统计数字 -->
+        <!-- L2：显示效果 -->
         <div class="adv-card">
           <h4>显示效果</h4>
 
@@ -1436,7 +1428,6 @@
 
           <div class="adv-sec">
             <div class="adv-sub" id="colorModeHint" data-tip="按打卡情况给单元格填充底纹，三种状态可分别设置颜色，也可各自关闭（不着色）。文字颜色会按你选的底色自动取对比色，保证可读。">单元格标色</div>
-            <!-- 名称与说明由 syncColorRows() 按「表格内容」同步，与结果区图例使用同一份文案 -->
             <div class="setting-row color-row" id="colorPassRow">
               <label class="check" data-tip="已提交且分数 ≥ 达标分数的单元格。取消勾选则这类单元格不着色。">
                 <input type="checkbox" id="colorPassOn" checked>
@@ -1498,12 +1489,11 @@
 
     <div id="errorArea"></div>
     <div class="chips" id="summaryBar"></div>
-    <!-- 未导入数据时没有班级可筛，先隐藏，避免留一条空灰线 -->
     <div class="class-bar" id="classBar" style="display:none">
       <div class="class-filter" id="classFilter"></div>
     </div>
     <div id="overviewBox"></div>
-    <!-- 班级切换、颜色图例与搜索同处一条吸顶栏，紧贴表头 -->
+    <!-- 吸顶栏 -->
     <div class="table-bar" id="tableBar">
       <div class="class-tabs" id="classTabs"></div>
       <div class="legend" id="legend"></div>
@@ -1593,12 +1583,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 /* 全局状态 */
-let loadedFiles = [];      // {id, name, size, className, parsed, error, note}
+let loadedFiles = [];
 let fileIdSeq = 1;
 let allStudents = [];
 let allDates = [];
 let allDateTaskTypes = {};
-let classDateTaskTypes = {};   // 班级 -> {日期 -> 当天任务类型}
+let classDateTaskTypes = {};
 let classDates = {};
 let classList = [];
 let selectedClasses = new Set();
@@ -1610,14 +1600,14 @@ let currentDates = [];
 let currentDateTaskTypes = {};
 let searchQuery = '';
 let activeGroupIndex = 0;
-let activeGroupName = null;   // 重建数据后仍定位到同一个班
-let overviewOpen = false;     // 各班汇总展开状态，重新统计后保持
-let printAllGroups = false;   // 打印时临时展开全部班级
+let activeGroupName = null;
+let overviewOpen = false;
+let printAllGroups = false;
 let userEditedTitle = false;
-let whitelistTouched = false; // 手工改过姓名列表后不再自动回填
-let autoStore = true;         // 是否把导入数据暂存到本机
-let pendingSession = null;    // 启动时检测到的上次导入数据
-let dateRanges = {};          // 班级 -> {from, to}
+let whitelistTouched = false;
+let autoStore = true;
+let pendingSession = null;
+let dateRanges = {};
 
 /* 主题配色 */
 const THEMES = {
@@ -1638,7 +1628,6 @@ const DEFAULTS = {
   tableMode: 'daily',
   mergeSame: true,
   mergeRule: 'max',
-  // 排序依据「字段:方向」逗号分隔，按先后依次比较
   sortList: 'days:desc,avg:desc',
   colorPassOn: true,   colorPass: '#dcfce7',
   colorWarnOn: true,   colorWarn: '#fef3c7',
@@ -1690,7 +1679,7 @@ function parseDate(text) {
 }
 function formatDate(d) { return d[0] + '月' + d[1] + '日'; }
 function dateKey(d) { return d[0] * 100 + d[1]; }
-/* 任务类型规则：内置类型 + 「其他任务类型」里补充的关键词 */
+/* 任务类型规则 */
 const BUILTIN_TASK_RULES = [
   { type: '单词', kw: ['单词', '词汇'] },
   { type: '课文', kw: ['课文', '阅读'] },
@@ -1761,7 +1750,6 @@ function hslToHex(h, s, l) {
   const to2 = v => v.toString(16).padStart(2, '0');
   return '#' + to2(comp(0)) + to2(comp(8)) + to2(comp(4));
 }
-// 按底色亮度自动取可读文字色
 function toneFg(bg) {
   const rgb = hexToRgb(bg);
   if (!rgb) return '#1f2937';
@@ -1769,7 +1757,6 @@ function toneFg(bg) {
   if (l <= 0.55) return '#ffffff';
   return hslToHex(h, Math.min(s + 0.06, 0.92), Math.max(0.25, l * 0.36));
 }
-// 各状态配色，null 表示不着色
 function paletteOf(cfg) {
   const mk = (on, hex) => (on && hexToRgb(hex) ? { bg: String(hex).toLowerCase(), fg: toneFg(hex) } : null);
   return {
@@ -1778,7 +1765,6 @@ function paletteOf(cfg) {
     miss: mk(cfg.colorMissOn, cfg.colorMiss)
   };
 }
-// 页面单元格样式，未着色时用默认样式
 function cellOf(state, pal, extraCls) {
   const c = state ? pal[state] : null;
   return {
@@ -1786,7 +1772,6 @@ function cellOf(state, pal, extraCls) {
     style: c ? ` style="background:${c.bg};color:${c.fg}"` : ''
   };
 }
-// Excel 单元格底色与文字色
 function paintOf(state, pal, fallbackBg, fallbackFg) {
   const c = state ? pal[state] : null;
   return c ? [c.bg, c.fg] : [fallbackBg || '#fff', fallbackFg || '#222'];
@@ -1797,7 +1782,7 @@ function readColor(id, fallback) {
   return String(el.value).toLowerCase();
 }
 
-/* 配置读取：非法取值就地修正并标记 */
+/* 配置读取 */
 function readNum(id, min, max, fallback) {
   const el = document.getElementById(id);
   if (!el) return fallback;
@@ -1818,11 +1803,11 @@ function readSel(id, allowed, fallback) {
   const el = document.getElementById(id);
   if (!el) return fallback;
   if (allowed.indexOf(el.value) >= 0) return el.value;
-  el.value = fallback;   // 被外部改坏时回退，避免控件显示为空
+  el.value = fallback;
   return fallback;
 }
 
-/* 清洗排序依据：丢弃非法项与重复项 */
+/* 清洗排序依据 */
 function parseSortList(str) {
   const allowed = SORT_FIELDS.map(f => f.value);
   const seen = new Set();
@@ -1898,7 +1883,7 @@ function applyCfgMap(o) {
       if (!ok) return;
       el.value = String(v);
     } else if (el.type === 'color') {
-      if (!hexToRgb(v)) return;   // 非法色值直接跳过
+      if (!hexToRgb(v)) return;
       el.value = ('#' + String(v).trim().replace(/^#/, '')).toLowerCase();
     } else if (el.type === 'text') {
       el.value = (id === 'sortList')
@@ -1923,7 +1908,6 @@ function migrateCfg(o) {
     if (!('colorWarnOn' in out)) out.colorWarnOn = !!out.showLowColor;
     delete out.showLowColor;
   }
-  // 旧勾选项 → 平均分口径
   if ('avgOnlyPass' in out) {
     if (!('avgMode' in out)) out.avgMode = out.avgOnlyPass ? 'pass' : 'submit';
     delete out.avgOnlyPass;
@@ -1932,7 +1916,6 @@ function migrateCfg(o) {
     if (!('colorMissOn' in out)) out.colorMissOn = !!out.showBadRed;
     delete out.showBadRed;
   }
-  // 旧版固定两条排序 → 可增删的列表
   if (!('sortList' in out) && ('sort1' in out || 'sort2' in out)) {
     const list = [];
     if (out.sort1) list.push(out.sort1 + ':' + (out.sort1dir || 'desc'));
@@ -1950,12 +1933,11 @@ function loadCfg() {
   try {
     const raw = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
     if (raw) return applyCfgMap(migrateCfg(raw.cfg || raw));
-    // 兼容旧版配置格式
     for (const key of LEGACY_CFG_KEYS) {
       const legacy = JSON.parse(localStorage.getItem(key) || 'null');
       if (!legacy) continue;
       const ok = applyCfgMap(migrateCfg(legacy.cfg || legacy));
-      if (ok) saveCfg();   // 按新键存一份，下次不必再走兼容分支
+      if (ok) saveCfg();
       return ok;
     }
     return false;
@@ -1996,7 +1978,7 @@ function loadDateRanges() {
   } catch (e) {}
 }
 
-/* 主题：写入 CSS 变量 */
+/* 主题 */
 function applyTheme(cfg) {
   const t = THEMES[cfg.theme] || THEMES.default;
   const r = document.documentElement.style;
@@ -2005,7 +1987,6 @@ function applyTheme(cfg) {
   r.setProperty('--header-bg', t.headerBg);
   r.setProperty('--header-fg', t.headerFg);
   r.setProperty('--name-bg', t.nameBg);
-  // 状态文字色跟随单元格配色
   const pal = paletteOf(cfg);
   const pass = pal.pass || { fg: toneFg(DEFAULTS.colorPass) };
   const warn = pal.warn || { fg: toneFg(DEFAULTS.colorWarn) };
@@ -2042,7 +2023,7 @@ function parseCSVText(text) {
       if (c === '"') inQuotes = true;
       else if (c === ',') { cur.push(field); field = ''; }
       else if (c === '\n') { cur.push(field); rows.push(cur); cur = []; field = ''; }
-      else if (c === '\r') { /* 忽略回车符 */ }
+      else if (c === '\r') { }
       else field += c;
     }
   }
@@ -2050,7 +2031,7 @@ function parseCSVText(text) {
   return rows;
 }
 
-/* CSV 解码：BOM → UTF-8 严格解码 → GBK 回退 */
+/* CSV 解码 */
 function decodeTextBuffer(buf) {
   const bytes = new Uint8Array(buf);
   if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
@@ -2064,10 +2045,10 @@ function decodeTextBuffer(buf) {
   }
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch (e) { /* 不是合法 UTF-8，继续尝试 GBK */ }
+  } catch (e) { }
   try {
     return new TextDecoder('gbk').decode(bytes);
-  } catch (e) { /* 浏览器不支持 GBK 时退回宽松解码 */ }
+  } catch (e) { }
   return new TextDecoder('utf-8').decode(bytes);
 }
 function readFileAsText(file) {
@@ -2082,12 +2063,12 @@ function readFileAsText(file) {
   });
 }
 
-/* 定位任务名称行：查找「任务名称 / 打卡日期 / 日期」等标记，找不到则用第 2 行 */
+/* 定位任务名称行 */
 const HEADER_MARKERS = ['任务名称', '打卡日期', '日期', '项目', '作业名称', '课程名称'];
 function findTaskHeaderRow(rows) {
   for (let i = 0; i < Math.min(rows.length, 8); i++) {
     const row = rows[i] || [];
-    if (row.length < 3) continue;        // 任务行一般很宽，排除普通行
+    if (row.length < 3) continue;
     const first = normalizeName(row[0]);
     if (first && HEADER_MARKERS.some(m => first.indexOf(m) >= 0)) return i;
   }
@@ -2108,7 +2089,6 @@ function parseCSVRows(rows, className) {
     const d = parseDate(taskName) || parseDate(startTime);
     const ttype = detectTaskType(taskName);
     if (!ttype) {
-      // 有日期但类型认不出的列会被忽略，记下来供提示用户
       if (d && taskName && !unknown.includes(taskName)) unknown.push(taskName);
       continue;
     }
@@ -2134,7 +2114,6 @@ function parseCSVRows(rows, className) {
     if (!taskTypes.includes(t)) taskTypes.push(t);
   }
 
-  // 表头之后为学生数据，跳过仍属表头的行
   const firstDataRow = taskRow + 2;
   let studentStart = firstDataRow;
   for (let i = firstDataRow; i < rows.length; i++) {
@@ -2169,11 +2148,9 @@ function parseCSVRows(rows, className) {
   return { dates, taskTypes, dateTaskTypes, students, unknown };
 }
 
-/* 深拷贝：structuredClone 在 2022 年前的浏览器里不存在，回退到 JSON 序列化，
-   避免合并同名学生时直接抛错中断整个统计流程 */
 function deepClone(o) {
   if (typeof structuredClone === 'function') {
-    try { return structuredClone(o); } catch (e) { /* 含不可克隆对象时回退 */ }
+    try { return structuredClone(o); } catch (e) { }
   }
   return JSON.parse(JSON.stringify(o));
 }
@@ -2187,7 +2164,7 @@ function mergeStudents(students, rule) {
         name: s.name,
         className: s.className,
         daily: deepClone(s.daily),
-        acc: {}            // 取平均时按每个单元格的实际取值次数加权
+        acc: {}
       });
     } else {
       const t = map.get(s.name);
@@ -2196,7 +2173,7 @@ function mergeStudents(students, rule) {
         for (const type in s.daily[dk]) {
           const v1 = t.daily[dk][type];
           const v2 = s.daily[dk][type];
-          if (v2 == null) continue;                 // 未提交不影响已有取值
+          if (v2 == null) continue;
           if (v1 == null) {
             t.daily[dk][type] = v2;
             t.acc[dk + '|' + type] = { n: 1, sum: v2 };
@@ -2209,7 +2186,7 @@ function mergeStudents(students, rule) {
           t.acc[k] = a;
           if (rule === 'max') t.daily[dk][type] = Math.max(v1, v2);
           else if (rule === 'min') t.daily[dk][type] = Math.min(v1, v2);
-          else t.daily[dk][type] = v2;              // 先记入新值，最后统一除以次数
+          else t.daily[dk][type] = v2;
         }
       }
     }
@@ -2237,15 +2214,14 @@ const AVG_MODES = {
 };
 function avgModeOf(cfg) { return AVG_MODES[cfg.avgMode] || AVG_MODES.submit; }
 
-// 只遍历统计周期内的日期
 function averageOf(s, dates, dateTaskTypes, cfg) {
   let sum = 0, submit = 0, expected = 0, passSum = 0, passN = 0;
   for (const d of dates) {
     const dk = dateKey(d);
     for (const t of (dateTaskTypes[dk] || [])) {
-      expected++;                                   // 缺交也要计入分母
+      expected++;
       const v = s.daily[dk] ? s.daily[dk][t] : null;
-      if (v == null) continue;                      // 未提交不贡献分数
+      if (v == null) continue;
       submit++;
       sum += v;
       if (v >= cfg.passScore) { passN++; passSum += v; }
@@ -2282,7 +2258,6 @@ function computeStats(students, dates, dateTaskTypes, cfg) {
 function sortResult(result, cfg) {
   const sorts = parseSortList(cfg.sortList);
   result.sort((a, b) => {
-    // 逐条比较，前一项相同才看下一项
     for (const s of sorts) {
       const dir = s.dir === 'asc' ? 1 : -1;
       let va, vb, r;
@@ -2293,7 +2268,6 @@ function sortResult(result, cfg) {
       else r = (va - vb) * dir;
       if (r !== 0) return r;
     }
-    // 全部相同时按姓名兜底，保证顺序稳定
     return a.name.localeCompare(b.name, 'zh-Hans-CN');
   });
   return result;
@@ -2314,7 +2288,7 @@ function ruleItems(cfg) {
     `高质量线：平均分 ≥${cfg.highAvg} 分列入「高质量打卡」名单。`
   ];
 }
-/* 着色状态的名称与说明，设置面板与图例共用；摘要模式无「未打卡」 */
+/* 着色状态名称与说明 */
 function colorStateTexts(cfg, summary) {
   if (summary) {
     return [
@@ -2355,7 +2329,7 @@ function legendItemsFor(cfg) {
   const out = [];
   for (const t of colorStateTexts(cfg, summary)) {
     const c = pal[t.key];
-    if (!c) continue;                 // 已关闭着色的状态不进图例
+    if (!c) continue;
     out.push({ pal: c, label: t.label, detail: t.detail });
   }
   return out;
@@ -2371,7 +2345,6 @@ function renderLegend(cfg) {
     legend.innerHTML = '<div class="legend-item">已关闭单元格标色</div>';
     return;
   }
-  // 短名称 + 气泡说明（触屏同样可用）
   const tip = it => escapeHtml(it.label + '：' + it.detail);
   legend.innerHTML = items.map(it =>
     `<div class="legend-item" tabindex="0" data-tip="${tip(it)}" title="${tip(it)}">` +
@@ -2405,7 +2378,6 @@ function emptyHTML(title, hint) {
 function getViewRows(result) {
   const raw = String(searchQuery || '').trim();
   if (!raw) return result;
-  // 空格分隔的多个关键词需全部命中
   const kws = raw.split(/\s+/).map(normalizeName).filter(Boolean);
   if (!kws.length) return result;
   return result.filter(s => {
@@ -2432,7 +2404,7 @@ function classOwnDates(group) {
     .sort((a, b) => dateKey(a) - dateKey(b));
 }
 
-/* 端点失效时自动收拢，并写回存储 */
+/* 端点失效自动收拢 */
 function getDateRange(className, ownDates) {
   const r = dateRanges[className];
   if (!r || (!r.from && !r.to)) return { from: null, to: null };
@@ -2441,10 +2413,7 @@ function getDateRange(className, ownDates) {
   let lo = r.from, hi = r.to;
   if (lo != null && !keys.includes(lo)) lo = null;
   if (hi != null && !keys.includes(hi)) hi = null;
-  // lo / hi 为 null 表示「不限」，因此不再把单边端点补成对边：
-  // 否则「从 10月9日」会被悄悄收成「仅 10月9日」，与用户意图不符
   if (lo != null && hi != null && lo > hi) { const t = lo; lo = hi; hi = t; }
-  // 收拢后与全集相同就不算截取，避免存下等于全集的无效范围
   if (lo != null && hi != null && lo === keys[0] && hi === keys[keys.length - 1]) { lo = null; hi = null; }
   if (lo === r.from && hi === r.to) return { from: lo, to: hi };
   if (lo == null && hi == null) { delete dateRanges[className]; saveDateRanges(); return { from: null, to: null }; }
@@ -2476,7 +2445,6 @@ function dateToolsHTML(group) {
   const own = classOwnDates(group);
   if (!own.length) return '';
   const { from, to } = getDateRange(cname, own);
-  // 「不限」选项显式选中，否则浏览器会默认显示第一项（看起来像真的选了最早那天）
   const opts = sel => '<option value=""' + (sel == null ? ' selected' : '') + '>不限</option>'
     + own.map(d => {
       const k = dateKey(d);
@@ -2484,7 +2452,6 @@ function dateToolsHTML(group) {
     }).join('');
   const total = own.length;
   const shown = applyDateRange(own, cname).length;
-  // 与全集比较来决定是否算「已截取」，范围等于全部日期时不再标记
   const filtered = shown < total;
   const label = filtered ? `已截取 ${shown} / ${total} 天` : `全部 ${total} 天`;
   return `<div class="date-tools${filtered ? ' is-filtered' : ''}" data-cname="${escapeHtml(cname)}">
@@ -2508,7 +2475,6 @@ function bindDateTools(container) {
       let hi = parseInt(toSel.value, 10);
       if (!Number.isFinite(lo)) lo = null;
       if (!Number.isFinite(hi)) hi = null;
-      // 起止倒置时自动交换
       if (lo != null && hi != null && lo > hi) { const t = lo; lo = hi; hi = t; }
       if (lo == null && hi == null) delete dateRanges[cname];
       else dateRanges[cname] = { from: lo, to: hi };
@@ -2527,18 +2493,15 @@ function bindDateTools(container) {
   });
 }
 
-// 单个分数的状态
 function scoreState(v, cfg) {
   return v >= cfg.passScore ? 'pass' : 'warn';
 }
 
-// 摘要模式按达标率着色，分母是该任务实际存在的天数
 function summaryCellState(pass, taskDays, cfg) {
   if (!taskDays) return null;
   return (pass / taskDays) >= (cfg.passRate / 100) ? 'pass' : 'warn';
 }
 
-// 每项任务实际存在的天数
 function taskDayCounts(dates, dateTaskTypes) {
   const m = {};
   for (const d of dates || []) {
@@ -2551,7 +2514,6 @@ function totalDaysState(days, cfg) {
   return days >= cfg.minDays ? 'pass' : 'warn';
 }
 
-// 班级统计
 function statsOf(rows, dates, cfg) {
   const ok = rows.filter(s => s.totalDays >= cfg.minDays).length;
   const bad = rows.length - ok;
@@ -2578,7 +2540,7 @@ function statsHTML(s, cfg) {
   `;
 }
 
-/* 切换班级后把表头滚到视野内，正好停在吸顶班级栏下方 */
+/* 切换班级后滚动表头 */
 function scrollToTableHeader() {
   const wrap = document.getElementById('tableWrap');
   if (!wrap) return;
@@ -2614,7 +2576,6 @@ function renderClassTabs(groups, cfg) {
       activeGroupName = currentGroups[activeGroupIndex] ? currentGroups[activeGroupIndex].className : null;
       renderResults();
       scrollToTableHeader();
-      // 渲染重建了标签，焦点回落到 body，这里补回当前 tab
       const activeBtn = box.querySelector('.tab-btn.active');
       if (activeBtn && (document.activeElement === document.body || document.activeElement === btn)) {
         activeBtn.focus();
@@ -2623,8 +2584,7 @@ function renderClassTabs(groups, cfg) {
   });
 }
 
-/* 方向键切换班级：#classTabs 是持久元素，监听器只在初始化时绑定一次，
-   否则每次 renderResults() 都会再叠加一个，切换一次触发多次重渲染。 */
+/* 方向键切换班级：监听器只在初始化时绑定一次 */
 function initClassTabKeys() {
   const box = document.getElementById('classTabs');
   if (!box || box.dataset.keyBound) return;
@@ -2641,7 +2601,6 @@ function initClassTabKeys() {
     if (n < 0) return;
     e.preventDefault();
     btns[n].click();
-    // 标签已被重建，焦点需要手动交回新的目标按钮
     const next = box.querySelectorAll('.tab-btn')[n];
     if (next) next.focus();
   });
@@ -2649,12 +2608,10 @@ function initClassTabKeys() {
 
 function buildTableHTML(rows, dates, dateTaskTypes, cfg, refRows) {
   const ownDates = dates.filter(d => (dateTaskTypes[dateKey(d)] || []).length);
-  // refRows 为全部学生行：日期列取舍不受搜索影响
   const showDates = getVisibleDates(refRows || rows, ownDates, dateTaskTypes, cfg);
 
   const html = [];
   html.push('<table class="result">');
-  // 固定列宽：姓名 / 任务 / 汇总，同层级列等宽
   const taskColCount = showDates.reduce((n, d) => n + (dateTaskTypes[dateKey(d)] || []).length, 0);
   html.push(`<colgroup><col style="width:var(--col-name)">`
     + '<col span="' + taskColCount + '" style="width:var(--col-task)">'
@@ -2666,7 +2623,6 @@ function buildTableHTML(rows, dates, dateTaskTypes, cfg, refRows) {
   html.push('<th class="name name-col" scope="col" rowspan="2">学员</th>');
   showDates.forEach((d, di) => {
     const n = (dateTaskTypes[dateKey(d)] || []).length;
-    // 相邻日期交替底色，便于横向定位
     html.push(`<th colspan="${n}" scope="colgroup" class="${'gsep' + (di % 2 ? ' dr-alt' : '')}" title="${formatDate(d)}">${formatDate(d)}</th>`);
   });
   html.push('<th rowspan="2" scope="col" class="sum">总天数</th>');
@@ -2719,7 +2675,7 @@ function buildTableHTML(rows, dates, dateTaskTypes, cfg, refRows) {
   return { html: html.join(''), dates: showDates };
 }
 
-/* 摘要表：每格为「达标次数/提交次数」 */
+/* 摘要表 */
 function buildSummaryTableHTML(rows, dates, dateTaskTypes, cfg) {
   const types = [];
   for (const d of dates) {
@@ -2727,7 +2683,6 @@ function buildSummaryTableHTML(rows, dates, dateTaskTypes, cfg) {
   }
   const html = [];
   html.push('<table class="result">');
-  // 每格为两位次数，比逐日表稍宽
   html.push(`<colgroup><col style="width:var(--col-name)">`
     + '<col span="' + types.length + '" style="width:var(--col-task-sum)">'
     + '<col style="width:var(--col-sum)"><col style="width:var(--col-sum)">'
@@ -2756,7 +2711,6 @@ function buildSummaryTableHTML(rows, dates, dateTaskTypes, cfg) {
       const taskDays = dayCounts[tt] || 0;
       const st2 = summaryCellState(pass, taskDays, cfg);
       const p = cellOf(st2, pal);
-      // 加 ✓/! 后缀，不依赖颜色也能辨识
       const mark = st2 === 'pass' ? ' ✓' : (st2 === 'warn' ? ' !' : '');
       const tip = `${tt}：达标 ${pass} 次 / 提交 ${submit} 次（该任务共 ${taskDays} 天）；达标率 ≥${cfg.passRate}% 视为达标`;
       html.push(`<td class="${p.cls}"${p.style} title="${tip}">${pass}/${submit}${mark}</td>`);
@@ -2781,13 +2735,11 @@ function renderTable(groups, cfg) {
   }
 
   const multi = groups.length > 1;
-  // 页面只显示当前班级，打印时展开全部
   const shown = (multi && !printAllGroups) ? [groups[activeGroupIndex]].filter(Boolean) : groups;
   const parts = [];
   shown.forEach(g => {
     const rows = getViewRows(g.result);
     if (!rows.length) return;
-    // 日期列与统计按该班全部学生计算，搜索只影响显示行
     const ownDates = rangedOwnDates(g);
     const cached = g._cache;
     const showDates = (cached && cached.visibleDates) || getVisibleDates(g.result, ownDates, g.dateTaskTypes, cfg);
@@ -2837,7 +2789,6 @@ function renderSummary(groups, fileCount, cfg) {
   const viewInfo = document.getElementById('viewInfo');
   cfg = cfg || getConfig();
 
-  // 摘要按全部学生统计，搜索只影响显示行
   const total = groups.reduce((n, g) => n + g.result.length, 0);
   const viewCount = groups.reduce((n, g) => n + getViewRows(g.result).length, 0);
   const okCount = groups.reduce((n, g) => n + g.result.filter(s => s.totalDays >= cfg.minDays).length, 0);
@@ -2868,7 +2819,6 @@ function renderSummary(groups, fileCount, cfg) {
     <div class="stat-chip ${rate >= cfg.passRate ? 'ok' : 'bad'}" title="达标率合格线为 ${cfg.passRate}%">达标率<b>${rate}%</b></div>
   `;
 
-  // 各班汇总（默认收起）
   const ob = document.getElementById('overviewBox');
   if (multi) {
     const mini = [];
@@ -2904,7 +2854,6 @@ function renderSummary(groups, fileCount, cfg) {
           </table>
         </div>
       </details>`;
-    // 每次重建结构都接回展开状态
     const ov = ob.querySelector('details.overview');
     if (ov) ov.addEventListener('toggle', () => { overviewOpen = ov.open; });
     ob.querySelectorAll('.md-clickable').forEach(td => {
@@ -2956,7 +2905,6 @@ function renderClassFilter() {
   box.querySelectorAll('.class-check').forEach(cb => {
     cb.addEventListener('change', () => {
       classFilterTouched = true;
-      // 同步高亮类名，兼容不支持 :has() 的浏览器
       if (cb.closest('.cf-pill')) cb.closest('.cf-pill').classList.toggle('on', cb.checked);
       if (cb.checked) selectedClasses.add(cb.value);
       else selectedClasses.delete(cb.value);
@@ -2978,16 +2926,12 @@ function renderClassFilter() {
 }
 
 /* 班级名推断与重命名 */
-/* ClassIn 导出的文件名形如「平台_活动_机构_学期_班级名_导出时间戳.csv」，
-   班级名固定位于末尾时间戳的前一段。按这个约定拆段取名，
-   多个班级的文件才不会因为只匹配到「E4」而被合并成同一个班。 */
 const EXPORT_TS_RE = /^\d{6,}$/;
-// 去掉班级名里的日期、括号内容与多余分隔符
 function tidyClassName(s) {
   return String(s == null ? '' : s)
-    .replace(/\d{4}[-_.年]\d{1,2}[-_.月]\d{1,2}日?/g, '')   // 完整日期
-    .replace(/\d{1,2}[-_.月]\d{1,2}日?/g, '')               // 月日
-    .replace(/[（(].*?[)）]/g, '')                           // 括号内容
+    .replace(/\d{4}[-_.年]\d{1,2}[-_.月]\d{1,2}日?/g, '')
+    .replace(/\d{1,2}[-_.月]\d{1,2}日?/g, '')
+    .replace(/[（(].*?[)）]/g, '')
     .replace(/[_\-\s]+/g, ' ')
     .trim();
 }
@@ -2995,7 +2939,6 @@ function guessClassName(fileName) {
   const base = String(fileName || '').replace(/\.[^.]+$/, '').trim();
   if (!base) return '未命名班级';
 
-  // ① 按下划线拆段，取末尾时间戳的前一段作为班级名
   const parts = base.split(/[_]+/).map(s => s.trim()).filter(Boolean);
   if (parts.length > 1) {
     const segs = parts.slice();
@@ -3004,20 +2947,18 @@ function guessClassName(fileName) {
     if (cand) return cand;
   }
 
-  // ② 文件名里没有分隔符时，按常见班级编号模式匹配
   const patterns = [
-    /E\d+(?:[-–][A-Za-z0-9]{1,3})?[\u4e00-\u9fa5]{0,4}[A-Za-z0-9]{0,4}/i,  // E4、E4A、E4-1、E4好学WX6
-    /[A-Za-z]{1,3}\d{1,3}班?/,                            // 3A、B7
-    /\d{1,3}[A-Za-z]班?/,                                 // 3A、7B
-    /[\u4e00-\u9fa5]{1,3}?\d{1,2}班/,                      // 三年级2班、2班
-    /[\u4e00-\u9fa5]{1,4}班/                               // 四年级班、提高班
+    /E\d+(?:[-–][A-Za-z0-9]{1,3})?[\u4e00-\u9fa5]{0,4}[A-Za-z0-9]{0,4}/i,
+    /[A-Za-z]{1,3}\d{1,3}班?/,
+    /\d{1,3}[A-Za-z]班?/,
+    /[\u4e00-\u9fa5]{1,3}?\d{1,2}班/,
+    /[\u4e00-\u9fa5]{1,4}班/
   ];
   for (const p of patterns) {
     const m = base.match(p);
     if (m) return tidyClassName(m[0]) || m[0];
   }
 
-  // ③ 都不匹配时，去掉日期等内容后用整个文件名兜底
   return tidyClassName(base) || base || '未命名班级';
 }
 
@@ -3029,7 +2970,6 @@ function renameClass(id) {
     if (!n || n === f.className) return;
     const old = f.className;
     f.className = n;
-    // 同步已解析的学生记录与日期范围归属
     if (f.parsed) {
       f.parsed.students.forEach(s => { if (s.className === old) s.className = n; });
     }
@@ -3082,14 +3022,12 @@ function rebuildFromFiles() {
     for (const d of e.parsed.dates) {
       if (!allDates.some(x => dateKey(x) === dateKey(d))) allDates.push(d);
     }
-    // 全局日期并集
     for (const dk in e.parsed.dateTaskTypes) {
       if (!allDateTaskTypes[dk]) allDateTaskTypes[dk] = [];
       for (const t of e.parsed.dateTaskTypes[dk]) {
         if (!allDateTaskTypes[dk].includes(t)) allDateTaskTypes[dk].push(t);
       }
     }
-    // 各班单独记录日期与任务类型
     if (!classList.includes(e.className)) {
       classList.push(e.className);
       classDateTaskTypes[e.className] = {};
@@ -3115,13 +3053,11 @@ function rebuildFromFiles() {
     selectedClasses = new Set(classList);
   } else {
     selectedClasses = new Set([...selectedClasses].filter(c => classList.includes(c)));
-    // 全部被取消勾选时恢复全选，避免出现空结果
     if (!selectedClasses.size && classList.length) {
       selectedClasses = new Set(classList);
       classFilterTouched = false;
     }
   }
-  // 清理已不存在班级的日期范围
   for (const k of Object.keys(dateRanges)) {
     if (!classList.includes(k)) delete dateRanges[k];
   }
@@ -3144,7 +3080,6 @@ function syncNameList(force) {
   const el = document.getElementById('nameWhitelist');
   const names = Array.from(new Set(allStudents.map(s => s.name)));
   if (whitelistTouched && !force) {
-    // 手工改过时不覆盖，但把新出现的姓名补到末尾
     const lines = el.value.split('\n').map(s => s.trim()).filter(Boolean);
     const cur = new Set(lines.map(normalizeName));
     const fresh = names.filter(n => !cur.has(n));
@@ -3160,7 +3095,6 @@ function syncNameList(force) {
   updateWlFlag();
 }
 
-// 未识别任务列的提示文案
 function unknownNote(unknown) {
   const list = (unknown || []).filter(Boolean);
   if (!list.length) return '';
@@ -3175,7 +3109,6 @@ async function loadFiles(fileArr) {
   let okCount = 0;
   let dupCount = 0;
   for (const file of arr) {
-    // 同名同大小的文件重复导入会产生重复行，直接跳过
     if (loadedFiles.some(f => f.name === file.name && f.size === file.size)) { dupCount++; continue; }
     const entry = {
       id: fileIdSeq++,
@@ -3219,7 +3152,6 @@ function removeFile(id) {
   renderFileList();
   renderClassFilter();
   if (!loadedFiles.length) {
-    // 最后一个文件被移除时一并重置搜索与折叠状态，避免残留条件影响下一次导入
     searchQuery = '';
     const si = document.getElementById('searchInput');
     if (si) si.value = '';
@@ -3275,7 +3207,6 @@ function clearResults() {
   updateNavStatus();
 }
 
-// 按班级分组并统计
 function buildGroups(cfg) {
   let students = allStudents.filter(s => selectedClasses.has(s.className));
   const whitelist = nameWhitelistEl.value.split('\n').map(normalizeName).filter(Boolean);
@@ -3299,7 +3230,6 @@ function buildGroups(cfg) {
 
   return buckets.map(b => {
     const list = cfg.mergeSame ? mergeStudents(b.students, cfg.mergeRule) : b.students;
-    // 总天数与平均分按截取后的日期计算，与表格、导出一致
     const dates = rangedOwnDates(b);
     const result = computeStats(list, dates, b.dateTaskTypes, cfg);
     sortResult(result, cfg);
@@ -3320,7 +3250,6 @@ function renderResults() {
     activeGroupIndex = 0;
     activeGroupName = null;
   }
-  // 预计算每班可见日期与摘要，供三个渲染函数复用
   currentGroups.forEach(g => {
     const ownDates = rangedOwnDates(g);
     const visibleDates = getVisibleDates(g.result, ownDates, g.dateTaskTypes, cfg);
@@ -3338,7 +3267,6 @@ function runStats() {
   renderInfo(cfg);
   if (!loadedFiles.length) { clearResults(); return; }
 
-  // 先显示占位再计算，避免大数据量下界面假死
   const wrap = document.getElementById('tableWrap');
   if (wrap) {
     wrap.setAttribute('aria-busy', 'true');
@@ -3378,7 +3306,6 @@ const runStatsDebounced = debounce(runStats, 200);
 function updateAutoTitle() {
   if (userEditedTitle) return;
   const input = document.getElementById('reportTitle');
-  // 只反映参与统计的班级与日期
   const cls = classList.filter(c => selectedClasses.has(c));
   const dates = [];
   for (const c of cls) {
@@ -3392,16 +3319,14 @@ function updateAutoTitle() {
   const first = dates[0], last = dates[dates.length - 1];
   const range = dates.length > 1 ? `${formatDate(first)}-${formatDate(last)}` : formatDate(first);
   const clsTxt = cls.length ? `（${cls.join('、')}）` : '';
-  // 9 天及以内称「每周」，更长则用通用名，避免名不副实
   const periodLabel = dates.length <= 9 ? '每周打卡统计表' : '打卡统计表';
   input.value = `ClassIn ${periodLabel}${clsTxt}${range}`;
 }
 
-// 导出文件名沿用页面标题，替换文件系统非法字符
 function safeFileName(name, fallback) {
   const s = String(name == null ? '' : name)
-    .replace(/[\\/:*?"<>|\r\n\t]/g, ' ')   // Windows 文件名非法字符
-    .replace(/[.\s]+$/g, '')              // 结尾的点与空格会被系统自动去掉
+    .replace(/[\\/:*?"<>|\r\n\t]/g, ' ')
+    .replace(/[.\s]+$/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   return (s || fallback || '打卡统计结果').slice(0, 90);
@@ -3415,7 +3340,6 @@ function dateRangeText(dates) {
   return `${formatDate(sorted[0])}-${formatDate(sorted[sorted.length - 1])}`;
 }
 
-// 把总标题改成单班标题，并替换其中的日期范围
 function titleForClass(baseTitle, className, dates) {
   let t = baseTitle;
   if (className) {
@@ -3431,7 +3355,6 @@ function titleForClass(baseTitle, className, dates) {
   return t;
 }
 
-// 导出表顶部的说明，与页面和 Markdown 同一口径
 function parentNoteLines(cfg, mode, dayCount, cutRange) {
   const L = [];
   L.push(cutRange
@@ -3450,20 +3373,17 @@ function parentNoteLines(cfg, mode, dayCount, cutRange) {
   return L;
 }
 
-/* 导出列宽：单位是 Excel 的「字符宽度」，不是像素。
-   集中在这里，改这一个对象即可调整全部班级的列宽。 */
+/* 导出列宽（Excel 字符宽度） */
 const EXPORT_COL_WIDTHS = {
-  name: 14,          // 左侧姓名列
-  score: 8,          // 每日成绩列
-  taskSummary: 8,    // 任务汇总列
-  totalDays: 8.5,    // 总天数列
-  average: 9,        // 平均分列
-  rightName: 14      // 右侧重复姓名列
+  name: 14,
+  score: 8,
+  taskSummary: 8,
+  totalDays: 8.5,
+  average: 9,
+  rightName: 14
 };
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-/* ExcelJS 已随本页面完整内嵌（见 </head> 之前的库脚本块），
-   这里只做存在性检查：本页面不再加载任何外部脚本，也不访问网络。 */
 function ensureExcelJS() {
   if (window.ExcelJS && typeof window.ExcelJS.Workbook === 'function') {
     return Promise.resolve(window.ExcelJS);
@@ -3473,7 +3393,6 @@ function ensureExcelJS() {
     + '请确认本 HTML 文件完整下载（内嵌的 ExcelJS 部分约 926 KB），不要在传输中被截断。'));
 }
 
-// #rrggbb → ExcelJS 需要的 ARGB
 function argb(hex) {
   let h = String(hex == null ? '' : hex).trim().replace(/^#/, '');
   if (h.length === 3) h = h.split('').map(c => c + c).join('');
@@ -3481,10 +3400,10 @@ function argb(hex) {
   return ('FF' + h).toUpperCase();
 }
 
-/* 工作表名合法化：去掉非法字符、限制 31 字符、重名自动加序号 */
+/* 工作表名合法化 */
 function safeSheetName(raw, used) {
   let s = String(raw == null ? '' : raw)
-    .replace(/[\[\]:*?\/\\]/g, ' ')   // Excel 不允许的字符
+    .replace(/[\[\]:*?\/\\]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   if (!s) s = '班级';
@@ -3501,7 +3420,7 @@ function safeSheetName(raw, used) {
   return name;
 }
 
-/* 单元格样式：底色 / 字体 / 边框 / 对齐 */
+/* 单元格样式 */
 const XLSX_THIN = { style: 'thin', color: { argb: 'FF999999' } };
 function applyCellStyle(cell, s) {
   if (s.fill) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(s.fill) } };
@@ -3509,12 +3428,11 @@ function applyCellStyle(cell, s) {
   cell.border = { top: XLSX_THIN, left: XLSX_THIN, bottom: XLSX_THIN, right: XLSX_THIN };
   cell.alignment = s.align || { horizontal: 'center', vertical: 'middle' };
 }
-/* 合并区域内的每个单元格都要设一遍，边框才不会缺失 */
 function styleRange(ws, r1, c1, r2, c2, s) {
   for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) applyCellStyle(ws.getCell(r, c), s);
 }
 
-/* 收集要导出的班级数据：使用全部学生（不受搜索影响），日期按当前截取结果 */
+/* 收集导出数据 */
 function buildExportBlocks(cfg) {
   const blocks = currentGroups
     .map(g => ({
@@ -3533,12 +3451,12 @@ function buildExportBlocks(cfg) {
   return blocks;
 }
 
-/* 列结构：宽度与表头、数据填充共用这一份描述，保证列数与列宽一一对应 */
+/* 列结构 */
 function buildColumnPlan(cfg, showDates, dateTaskTypes) {
   const summaryMode = cfg.tableMode === 'summary';
   const cols = [{ kind: 'name', width: EXPORT_COL_WIDTHS.name }];
-  const dayGroups = [];   // 每日模式的日期合并表头
-  const taskList = [];    // 汇总模式的任务列
+  const dayGroups = [];
+  const taskList = [];
 
   if (summaryMode) {
     for (const d of showDates) {
@@ -3558,11 +3476,9 @@ function buildColumnPlan(cfg, showDates, dateTaskTypes) {
   return { summaryMode, cols, dayGroups, taskList, count: cols.length };
 }
 
-/* ExcelJS 的判定是「宽度不等于 9 才算自定义列宽」，宽度正好为 9 的列会被整列丢弃，
-   Excel 打开时按默认宽度（8.43）显示。给这类列补一个列级默认格式，强制写进 <cols>。 */
 const EXCELJS_DEFAULT_WIDTH = 9;
 
-/* 用 ExcelJS 的列宽属性设置宽度：按该班实际列结构逐列赋值 */
+/* 写入列宽 */
 function applyColumnWidths(ws, plan) {
   plan.cols.forEach((c, i) => {
     const col = ws.getColumn(i + 1);
@@ -3571,7 +3487,7 @@ function applyColumnWidths(ws, plan) {
   });
 }
 
-/* 第 1 行：大标题 */
+/* 大标题 */
 function writeTitleRow(ws, plan, title, theme) {
   ws.mergeCells(1, 1, 1, plan.count);
   ws.getCell(1, 1).value = title;
@@ -3579,10 +3495,7 @@ function writeTitleRow(ws, plan, title, theme) {
   ws.getRow(1).height = 30;
 }
 
-/* 第 2 行起：颜色图例，返回实际占用的行数。
-   列的分配严格满足 1 <= start <= end <= plan.count：
-   每项至少占 1 列、不重复、不倒置、不越界，最后一项吸收余下列；
-   图例项多于列数时自动换行铺开，一项内容都不丢。 */
+/* 颜色图例 */
 function writeLegendRow(ws, plan, cfg, rowIdx) {
   const items = legendItemsFor(cfg);
   if (!items.length) return 0;
@@ -3595,10 +3508,10 @@ function writeLegendRow(ws, plan, cfg, rowIdx) {
     const base = Math.floor(plan.count / rowItems.length);
     let start = 1;
     rowItems.forEach((it, i) => {
-      const rest = plan.count - start + 1;          // 还剩多少列可分配
+      const rest = plan.count - start + 1;
       const isLast = i === rowItems.length - 1;
       let span = isLast ? rest : Math.max(1, base);
-      span = Math.max(1, Math.min(span, rest));     // 双重夹逼，杜绝越界/倒置
+      span = Math.max(1, Math.min(span, rest));
       const end = start + span - 1;
       ws.mergeCells(row, start, row, end);
       ws.getCell(row, start).value = it.label + '：' + it.detail;
@@ -3613,7 +3526,7 @@ function writeLegendRow(ws, plan, cfg, rowIdx) {
   return rows;
 }
 
-/* 第 3 行：统计口径说明 */
+/* 统计口径说明 */
 function writeNoteRow(ws, plan, cfg, mode, dayCount, cutRange, rowIdx) {
   ws.mergeCells(rowIdx, 1, rowIdx, plan.count);
   ws.getCell(rowIdx, 1).value = parentNoteLines(cfg, mode, dayCount, cutRange).join('\n');
@@ -3625,11 +3538,11 @@ function writeNoteRow(ws, plan, cfg, mode, dayCount, cutRange, rowIdx) {
   ws.getRow(rowIdx).height = 92;
 }
 
-/* 表头：每日模式两层（日期 + 任务名），汇总模式一层 */
+/* 表头 */
 function writeHeader(ws, plan, theme, rowIdx) {
   const head = { fill: theme.headerBg, color: theme.headerFg, bold: true, size: 11 };
   const isDaily = !plan.summaryMode;
-  const second = isDaily ? rowIdx + 1 : rowIdx;   // 汇总模式没有第二层
+  const second = isDaily ? rowIdx + 1 : rowIdx;
 
   plan.cols.forEach((c, i) => {
     const col = i + 1;
@@ -3643,28 +3556,23 @@ function writeHeader(ws, plan, theme, rowIdx) {
       return;
     }
     const t = ws.getCell(second, col);
-    t.value = c.task;                 // task / score 列的任务名
+    t.value = c.task;
     applyCellStyle(t, head);
   });
   if (!isDaily) return;
 
-  // 左侧姓名列纵向合并两行，与网页的 rowspan 一致
   const lastRow = rowIdx + 1;
   ws.mergeCells(rowIdx, 1, lastRow, 1);
   ws.getCell(rowIdx, 1).alignment = { horizontal: 'center', vertical: 'middle' };
 
-  // 右侧统计列各自只合并自身上下两格。
-  // 早前这里写成 mergeCells(rowIdx, sumFrom, lastRow, plan.count)，
-  // 从「总天数」一路合并到最后一列，会连带吞掉「平均分」与「右侧重复姓名」的表头文字。
   for (const kind of ['totalDays', 'average', 'rightName']) {
     const index = plan.cols.findIndex(c => c.kind === kind);
-    if (index === -1) continue;          // 未开启右侧重复姓名列时不存在该列
+    if (index === -1) continue;
     const col = index + 1;
     ws.mergeCells(rowIdx, col, lastRow, col);
     ws.getCell(rowIdx, col).alignment = { horizontal: 'center', vertical: 'middle' };
   }
 
-  // 日期组横向合并；当天只有一项任务时不合并，表头直接写日期
   for (const g of plan.dayGroups) {
     const c1 = g.startCol + 1;
     if (g.span > 1) ws.mergeCells(rowIdx, c1, rowIdx, c1 + g.span - 1);
@@ -3673,7 +3581,7 @@ function writeHeader(ws, plan, theme, rowIdx) {
   }
 }
 
-/* 填充数据行；两种模式的列结构都由 plan.cols 决定 */
+/* 填充数据行 */
 function fillRows(ws, plan, block, cfg, pal, theme, startRow) {
   const dtt = block.dateTaskTypes;
   const dayCounts = taskDayCounts(block.showDates, dtt);
@@ -3713,13 +3621,11 @@ function fillRows(ws, plan, block, cfg, pal, theme, startRow) {
         const st3 = summaryCellState(pass, dayCounts[c.task] || 0, cfg);
         const [bg, fg] = paintOf(st3, pal);
         const mark = st3 === 'pass' ? ' ✓' : (st3 === 'warn' ? ' !' : '');
-        // 次数按文本输出，避免被 Excel 识别成日期
         cell.value = pass + '/' + submit + mark;
         cell.numFmt = '@';
         applyCellStyle(cell, { fill: bg, color: fg });
         return;
       }
-      // 每日成绩
       const dk = dateKey(c.date);
       const v = s.daily[dk] ? s.daily[dk][c.task] : null;
       if (v == null) {
@@ -3747,7 +3653,6 @@ function buildClassSheet(wb, block, cfg, theme, pal, baseTitle, multi, usedNames
   const title = multi ? titleForClass(baseTitle, block.className, block.showDates) : baseTitle;
   const mode = plan.summaryMode ? 'summary' : 'daily';
   writeTitleRow(ws, plan, title, theme);
-  // 图例项多于列数时会占用多行，后续行号按实际占用情况顺延
   const legendRows = Math.max(1, writeLegendRow(ws, plan, cfg, 2));
   const noteRow = 2 + legendRows;
   const headerRow = noteRow + 1;
@@ -3755,7 +3660,6 @@ function buildClassSheet(wb, block, cfg, theme, pal, baseTitle, multi, usedNames
   writeHeader(ws, plan, theme, headerRow);
   const dataStart = plan.summaryMode ? headerRow + 1 : headerRow + 2;
   fillRows(ws, plan, block, cfg, pal, theme, dataStart);
-  // 表头随滚动保持可见，与网页上的吸顶表头一致
   ws.views = [{ state: 'frozen', ySplit: dataStart - 1, showGridLines: false }];
   return plan.count;
 }
@@ -3805,7 +3709,6 @@ async function exportExcel() {
 
 /* Markdown 导出 */
 
-// 各任务的平均分与达标情况，口径与表格设置一致
 function sectionStats(rows, dates, dateTaskTypes, cfg) {
   const types = [];
   for (const d of dates) {
@@ -3815,7 +3718,7 @@ function sectionStats(rows, dates, dateTaskTypes, cfg) {
     let sum = 0, submit = 0, pass = 0, below = 0, passSum = 0, expected = 0;
     for (const s of rows) {
       for (const d of dates) {
-        if ((dateTaskTypes[dateKey(d)] || []).indexOf(tt) < 0) continue;  // 当天没有该任务则不计
+        if ((dateTaskTypes[dateKey(d)] || []).indexOf(tt) < 0) continue;
         expected++;
         const v = s.daily[dateKey(d)] ? s.daily[dateKey(d)][tt] : null;
         if (v == null) continue;
@@ -3836,7 +3739,6 @@ function sectionStats(rows, dates, dateTaskTypes, cfg) {
 function buildMarkdown(onlyIndex) {
   if (!currentGroups || !currentGroups.length) return '';
   const cfg = getConfig();
-  // 使用全部学生，搜索只是页面上的查看方式
   const src = (onlyIndex != null && currentGroups[onlyIndex]) ? [currentGroups[onlyIndex]] : currentGroups;
   const blocks = src
     .map(g => ({ className: g.className, rows: g.result, dates: rangedOwnDates(g), dateTaskTypes: g.dateTaskTypes }))
@@ -3844,7 +3746,6 @@ function buildMarkdown(onlyIndex) {
   if (!blocks.length) return '';
 
   const titleInput = document.getElementById('reportTitle').value || '打卡成绩统计';
-  // 单班复制时标题改为该班名称与日期
   let title = titleInput;
   if (onlyIndex != null && src.length === 1) {
     const g0 = src[0];
@@ -3886,7 +3787,6 @@ function buildMarkdown(onlyIndex) {
     L.push(`学生 ${s.students} 人，统计区间 ${s.range}（共 ${s.dates} 天${cutNote}），达标 ${s.ok} 人，未达标 ${s.bad} 人，达标率 ${s.rate}%。`);
     L.push('');
 
-    // 板块表现，供 AI 生成概况
     const secs = sectionStats(b.rows, showDates, b.dateTaskTypes, cfg).filter(x => x.submit > 0);
     if (secs.length) {
       L.push('### 板块表现');
@@ -3908,7 +3808,6 @@ function buildMarkdown(onlyIndex) {
     const taskList = secs.map(x => x.type);
 
     if (cfg.tableMode === 'summary') {
-      // 每项任务为「达标次数/提交次数」
       const head = ['学员', ...taskList, '打卡天数', '平均分'];
       L.push('> 下表每格为「达标次数/提交次数」');
       L.push('');
@@ -3933,7 +3832,6 @@ function buildMarkdown(onlyIndex) {
       continue;
     }
 
-    // 逐日表头
     const head = ['学员'];
     for (const d of showDates) {
       for (const tt of b.dateTaskTypes[dateKey(d)] || []) head.push(`${formatDate(d)}${tt}`);
@@ -3974,7 +3872,6 @@ function buildMarkdown(onlyIndex) {
     L.push('');
   }
 
-  // 板块内的数字逐班取值，避免多班时张冠李戴
   for (const b of blocks) {
     const ownDatesW = (b.dates || []).filter(d => (b.dateTaskTypes[dateKey(d)] || []).length);
     const showDatesW = getVisibleDates(b.rows, ownDatesW, b.dateTaskTypes, cfg);
@@ -4010,7 +3907,7 @@ function buildMarkdown(onlyIndex) {
   return L.join('\n');
 }
 
-/* 确认弹窗，支持 Esc 与焦点圈定 */
+/* 确认弹窗 */
 function confirmDialog(msg) {
   return new Promise(resolve => {
     const box = document.createElement('div');
@@ -4027,7 +3924,6 @@ function confirmDialog(msg) {
     document.body.appendChild(box);
     const okBtn = box.querySelector('[data-act="ok"]');
     const cancelBtn = box.querySelector('[data-act="cancel"]');
-    // Tab 在弹窗内循环
     const focusables = box.querySelectorAll('button, [tabindex]');
     okBtn.focus();
     const done = val => {
@@ -4054,7 +3950,7 @@ function confirmDialog(msg) {
   });
 }
 
-/* 文本输入弹窗，用于重命名班级 */
+/* 文本输入弹窗 */
 function promptText(title, hint, value) {
   return new Promise(resolve => {
     const box = document.createElement('div');
@@ -4102,7 +3998,6 @@ function promptText(title, hint, value) {
   });
 }
 
-// 兼容本地文件的旧版复制
 function copyByExecCommand(text) {
   const ta = document.createElement('textarea');
   ta.value = text;
@@ -4118,7 +4013,7 @@ function copyByExecCommand(text) {
   return ok;
 }
 
-/* 复制被拦截时的手动复制弹窗 */
+/* 手动复制弹窗 */
 function showCopyFallback(text) {
   let box = document.getElementById('copyFallback');
   if (!box) {
@@ -4160,13 +4055,12 @@ async function copyMarkdown(onlyIndex) {
         ? `已复制全部 ${currentGroups.length} 个班级的数据，粘贴给 AI 即可按班级分别生成反馈`
         : '已复制统计数据，粘贴给 AI 即可生成评价');
 
-  // Clipboard API → execCommand → 手动弹窗
   if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
     try {
       await navigator.clipboard.writeText(md);
       toast(okMsg);
       return;
-    } catch (e) { /* 继续降级 */ }
+    } catch (e) { }
   }
   if (copyByExecCommand(md)) {
     toast(okMsg);
@@ -4235,7 +4129,7 @@ async function persistSession() {
         parsed: f.parsed, error: f.error, note: f.note
       }))
     });
-  } catch (e) { /* 暂存失败时继续运行 */ }
+  } catch (e) { }
 }
 
 function setStoreInfo(text) {
@@ -4315,7 +4209,6 @@ function showHint(el) {
   pop.style.top = top + 'px';
   hintPop = pop;
 }
-/* 可重复绑定，图例等动态内容渲染后再调一次 */
 function bindHints(root) {
   (root || document).querySelectorAll('[data-tip]').forEach(el => {
     if (el.dataset.hintBound) return;
@@ -4333,7 +4226,6 @@ function bindHints(root) {
 function initHints() {
   bindHints(document);
   document.addEventListener('click', e => {
-    // 触屏无 hover，点在说明元素上时保留气泡
     if (e.target && e.target.closest && e.target.closest('[data-tip]')) return;
     hideHint();
   });
@@ -4342,7 +4234,6 @@ function initHints() {
 }
 
 function initNav() {
-  // 导航高度写入 --nav-h，供吸顶元素定位
   const nav = document.getElementById('topNav');
   const syncNavHeight = () => {
     if (!nav) return;
@@ -4442,7 +4333,6 @@ dropzone.addEventListener('click', () => fileInput.click());
 dropzone.addEventListener('keydown', e => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
 });
-// 计数式处理 dragleave，避免在子元素间移动时高亮闪烁
 let dragDepth = 0;
 dropzone.addEventListener('dragenter', e => {
   e.preventDefault();
@@ -4470,17 +4360,15 @@ dropzone.addEventListener('drop', e => {
 
 fileInput.addEventListener('change', e => {
   loadFiles(e.target.files);
-  e.target.value = '';   // 允许重复选择同一文件
+  e.target.value = '';
 });
 
-// 导出为异步生成，失败时给出明确提示并恢复按钮
 exportBtn.addEventListener('click', () => {
   exportExcel().catch(err => {
     console.error(err);
     toast('导出失败：' + ((err && err.message) || err), 'err');
   });
 });
-// 标题处复制全部班级，表格内按钮复制所在班级
 copyMdBtn.addEventListener('click', () => copyMarkdown());
 
 clearBtn.addEventListener('click', async () => {
@@ -4540,7 +4428,6 @@ document.getElementById('searchInput').addEventListener('input', debounce(e => {
 
 document.getElementById('reportTitle').addEventListener('input', () => { userEditedTitle = true; });
 
-// 设置变更后保存并重新统计
 CONFIG_IDS.forEach(id => {
   const el = document.getElementById(id);
   if (!el) return;
@@ -4553,12 +4440,10 @@ CONFIG_IDS.forEach(id => {
     runStatsDebounced();
     flashSaved();
   };
-  // 取色器拖动时高频触发 input，改到 change 再执行，避免掉帧
   const evt = el.type === 'color' ? 'change' : (el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input');
   el.addEventListener(evt, handler);
 });
 
-// 高级设置默认收起
 const advToggleBtn = document.getElementById('advToggle');
 const advPanelEl = document.getElementById('advPanel');
 if (advToggleBtn && advPanelEl) {
@@ -4600,7 +4485,6 @@ function syncSortOptions() {
     const sel = row.querySelector('.sort-field');
     if (sel) {
       Array.from(sel.options).forEach(op => {
-        // 其他顺位已占用的依据不可再选
         op.disabled = op.value !== sel.value && used.indexOf(op.value) >= 0;
       });
     }
@@ -4685,7 +4569,6 @@ function initSortRows() {
   renderSortRows();
 }
 
-// 配色设置随「表格内容」联动：摘要模式只保留达标率两项，并同步名称与说明
 function syncColorRows() {
   const cfg = getConfig();
   const summary = cfg.tableMode === 'summary';
@@ -4701,7 +4584,6 @@ function syncColorRows() {
     const row = document.getElementById(r.rowId);
     if (!chk || !color || !row) return;
     const t = texts.find(x => x.key === r.key);
-    // 摘要模式没有「未打卡」时整行隐藏
     row.hidden = !t;
     if (!t) return;
     const label = row.querySelector('.color-label');
@@ -4726,7 +4608,6 @@ function syncLinkages() {
   syncMergeRuleRow();
   syncColorRows();
 }
-// 主控项变更时同步关联控件
 {
   const m = document.getElementById('mergeSame');
   if (m) m.addEventListener('change', syncMergeRuleRow);
@@ -4738,7 +4619,6 @@ function syncLinkages() {
   });
 }
 
-// 数字输入越界时失焦后修正
 NUMERIC_IDS.forEach(id => {
   const el = document.getElementById(id);
   if (!el) return;
@@ -4761,7 +4641,6 @@ NUMERIC_IDS.forEach(id => {
   });
 });
 
-// 重置、导出、导入设置
 document.getElementById('resetCfgBtn').addEventListener('click', async () => {
   if (!(await confirmDialog('确定把全部统计设置恢复为默认值吗？'))) return;
   resetCfgToDefault();
@@ -4784,7 +4663,6 @@ document.getElementById('cfgFileInput').addEventListener('change', e => {
   e.target.value = '';
 });
 
-// 本地暂存开关
 const autoStoreChk = document.getElementById('autoStoreChk');
 try {
   const saved = localStorage.getItem(AUTO_STORE_KEY);
@@ -4801,7 +4679,6 @@ autoStoreChk.addEventListener('change', () => {
 document.getElementById('restoreBtn').addEventListener('click', restoreStoredSession);
 document.getElementById('discardBtn').addEventListener('click', discardStoredSession);
 
-// 快捷键：Ctrl/⌘ + Enter 重新统计
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     e.preventDefault();
@@ -4809,7 +4686,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// 打印前展开各班汇总与全部班级，打印后复原
 window.addEventListener('beforeprint', () => {
   const ov = document.querySelector('details.overview');
   if (ov && !ov.open) { ov.dataset.autoOpen = '1'; ov.open = true; }
@@ -4829,9 +4705,9 @@ window.addEventListener('afterprint', () => {
 initHints();
 initNav();
 initSortRows();
-initClassTabKeys();          // 班级标签的方向键监听只绑定这一次
+initClassTabKeys();
 if (!loadCfg()) applyCfgMap(DEFAULTS);
-renderSortRows();           // 配置载入后再渲染一次
+renderSortRows();
 loadDateRanges();
 applyTheme(getConfig());
 renderInfo(getConfig());
