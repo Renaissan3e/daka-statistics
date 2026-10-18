@@ -885,6 +885,21 @@
   }
   /* 结果表高度随内容增长，不再限高：限高会把学生行藏进表格内部的滚动区，窄窗口下容易滚不到 */
   .table-group .table-wrap { border: none; border-radius: 0; max-height: none; }
+  /* 悬浮表头：整表随页面滚动时，把表头固定在吸顶导航（及吸顶班级栏）下方，位置与横向滚动由脚本同步 */
+  .hdr-float {
+    position: fixed;
+    z-index: 20;
+    display: none;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 6px 12px -10px rgba(16,24,40,.6);
+    pointer-events: none;
+  }
+  .hdr-float.on { display: block; }
+  .hdr-float > table.result { margin: 0; }
+  /* 克隆表头只保留左侧姓名列的横向吸顶，纵向由外框固定在页面上（避免重复吸顶） */
+  .hdr-float table.result thead th,
+  .hdr-float table.result thead tr:nth-child(2) th { top: auto !important; }
   table.result {
     border-collapse: separate;
     border-spacing: 0;
@@ -1174,7 +1189,7 @@
     .chip-x, .settings-actions, .group-copy, .group-stats, .table-bar,
     #exportBtn, #copyMdBtn, .name-list, .store-note, .overview-hint,
     .overview-mini, .overview-head::before,
-    .date-tools, .date-tools .dt-reset,
+    .date-tools, .date-tools .dt-reset, .hdr-float,
     .rules > summary::before { display: none !important; }
     .container { padding: 0; max-width: none; }
     .page-head { margin-bottom: 10px; }
@@ -2726,10 +2741,72 @@ function buildSummaryTableHTML(rows, dates, dateTaskTypes, cfg) {
   return { html: html.join(''), dates: dates };
 }
 
+/* 悬浮表头：整表随页面滚动时，把结果表表头固定在吸顶导航（及吸顶班级栏）下方 */
+let floatHeads = [];
+let floatRaf = 0;
+function clearFloatHeads() {
+  floatHeads = [];
+  document.querySelectorAll('.hdr-float').forEach(el => el.remove());
+}
+function buildFloatHeads(host) {
+  clearFloatHeads();
+  if (!host) return;
+  host.querySelectorAll('.table-group .table-wrap > table.result').forEach(table => {
+    const thead = table.tHead;
+    if (!thead || !thead.rows.length) return;
+    const wrap = table.closest('.table-wrap');
+    if (!wrap) return;
+    const box = document.createElement('div');
+    box.className = 'hdr-float';
+    box.setAttribute('aria-hidden', 'true');
+    const clone = table.cloneNode(true);
+    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    box.appendChild(clone);
+    document.body.appendChild(box);
+    wrap.addEventListener('scroll', scheduleFloatHeads, { passive: true });
+    floatHeads.push({ wrap, thead, box });
+  });
+}
+function syncFloatHeads() {
+  if (!floatHeads.length) return;
+  const nav = document.getElementById('topNav');
+  let pin = nav ? nav.getBoundingClientRect().bottom : 0;
+  const bar = document.getElementById('tableBar');
+  if (bar && getComputedStyle(bar).position === 'sticky') {
+    const br = bar.getBoundingClientRect();
+    if (br.top <= pin + 1 && br.bottom > pin) pin = br.bottom;
+  }
+  const vw = document.documentElement.clientWidth;
+  for (const f of floatHeads) {
+    const wr = f.wrap.getBoundingClientRect();
+    const h = f.thead.offsetHeight;
+    const show = h > 0 && wr.top < pin - 0.5 && wr.bottom > pin + h && wr.right > 0 && wr.left < vw;
+    if (!show) {
+      if (f.box.classList.contains('on')) f.box.classList.remove('on');
+      continue;
+    }
+    f.box.style.left = Math.round(wr.left) + 'px';
+    f.box.style.top = Math.round(pin) + 'px';
+    f.box.style.width = Math.round(wr.width) + 'px';
+    f.box.style.height = h + 'px';
+    f.box.classList.add('on');
+    if (f.box.scrollLeft !== f.wrap.scrollLeft) f.box.scrollLeft = f.wrap.scrollLeft;
+  }
+}
+function scheduleFloatHeads() {
+  if (floatRaf) return;
+  floatRaf = requestAnimationFrame(() => { floatRaf = 0; syncFloatHeads(); });
+}
+function initFloatHeads() {
+  window.addEventListener('scroll', scheduleFloatHeads, { passive: true });
+  window.addEventListener('resize', scheduleFloatHeads, { passive: true });
+}
+
 function renderTable(groups, cfg) {
   const wrap = document.getElementById('tableWrap');
 
   if (!groups.length) {
+    clearFloatHeads();
     wrap.innerHTML = emptyHTML('暂无数据', '请先在上方导入 CSV 文件，导入后会自动统计');
     return;
   }
@@ -2770,6 +2847,7 @@ function renderTable(groups, cfg) {
   });
 
   if (!parts.length) {
+    clearFloatHeads();
     const q = String(searchQuery || '').trim();
     wrap.innerHTML = q
       ? emptyHTML(`没有匹配「${q}」的学生`, '换个关键词试试，或清空搜索框查看全部')
@@ -2782,6 +2860,8 @@ function renderTable(groups, cfg) {
     btn.addEventListener('click', () => copyMarkdown(parseInt(btn.dataset.gi, 10)));
   });
   bindDateTools(wrap);
+  buildFloatHeads(wrap);
+  scheduleFloatHeads();
 }
 
 function renderSummary(groups, fileCount, cfg) {
@@ -3203,6 +3283,7 @@ function clearResults() {
   const ob = document.getElementById('overviewBox');
   if (ob) ob.innerHTML = '';
   renderMessages();
+  clearFloatHeads();
   document.getElementById('tableWrap').innerHTML = emptyHTML('暂无数据', '请在上方「数据导入」里选择或拖入 ClassIn 导出的 CSV 文件');
   updateNavStatus();
 }
@@ -3270,6 +3351,7 @@ function runStats() {
   const wrap = document.getElementById('tableWrap');
   if (wrap) {
     wrap.setAttribute('aria-busy', 'true');
+    clearFloatHeads();
     wrap.innerHTML = '<div class="empty"><div class="empty-title">统计中…</div><div class="empty-hint">正在计算打卡数据，请稍候</div></div>';
   }
   requestAnimationFrame(() => {
@@ -3287,6 +3369,7 @@ function runStats() {
       if (tabs) tabs.innerHTML = '';
       const ob = document.getElementById('overviewBox');
       if (ob) ob.innerHTML = '';
+      clearFloatHeads();
       document.getElementById('tableWrap').innerHTML = selectedClasses.size
         ? emptyHTML('没有符合条件的学生', '姓名列表中没有匹配项，可清空姓名列表统计全部')
         : emptyHTML('请选择班级', '请在「参与统计」中至少勾选一个班级');
@@ -4704,6 +4787,7 @@ window.addEventListener('afterprint', () => {
 /* 初始化 */
 initHints();
 initNav();
+initFloatHeads();
 initSortRows();
 initClassTabKeys();
 if (!loadCfg()) applyCfgMap(DEFAULTS);
