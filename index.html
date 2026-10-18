@@ -883,8 +883,8 @@
     line-height: 1.6;
     color: #64748b;
   }
-  .table-group .table-wrap { border: none; border-radius: 0; max-height: 58vh; }
-  @media (max-width: 768px) { .table-group .table-wrap { max-height: none; } }
+  /* 结果表高度随内容增长，不再限高：限高会把学生行藏进表格内部的滚动区，窄窗口下容易滚不到 */
+  .table-group .table-wrap { border: none; border-radius: 0; max-height: none; }
   table.result {
     border-collapse: separate;
     border-spacing: 0;
