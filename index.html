@@ -885,6 +885,37 @@
     line-height: 1.6;
     color: #64748b;
   }
+  /* 已排除人数（沿用日期工具栏的计数样式，换成警示色以便一眼看出这个班被排除了人） */
+  .date-tools .dt-count.exc { background: #fee2e2; color: var(--bad-fg); }
+  /* 表格姓名旁的排除按钮：常驻但压淡，悬停才醒目，避免被当成「删除学生」 */
+  .exc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 4px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: pointer;
+    opacity: .45;
+    transition: opacity .15s, background .15s, color .15s;
+  }
+  .exc-btn:hover { opacity: 1; background: #fee2e2; color: var(--bad-fg); transform: none; }
+  .exc-btn:focus-visible { opacity: 1; outline: 2px solid var(--primary); outline-offset: 1px; }
+  /* 排除名单编辑区（高级设置 → 名单整理） */
+  .exc-edit textarea { width: 100%; min-height: 72px; }
+  .exc-edit .exc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .exc-edit .exc-row select { width: auto; min-width: 130px; }
+  .exc-edit .exc-state { font-size: 12px; color: var(--muted); }
+  .exc-edit .exc-state.on { color: var(--bad-fg); font-weight: 600; }
   /* 结果表限高：整框不超过窗口，纵向与横向滚动条都留在框内，随时可拖（无限高会把横向滚动条
      推到表格最下面，窄窗口里要先滚到底才够得着）。上限按「表格顶端贴住吸顶栏时整框仍放进窗口」
      计算：吸顶导航 --nav-h + 吸顶班级栏（约 52px）+ 8px 余量；脚本再用实测高度覆盖这个初值
@@ -1186,7 +1217,7 @@
     .chip-x, .settings-actions, .group-copy, .group-stats, .table-bar,
     #exportBtn, #copyMdBtn, .name-list, .store-note, .overview-hint,
     .overview-mini, .overview-head::before,
-    .date-tools, .date-tools .dt-reset,
+    .date-tools, .date-tools .dt-reset, .exc-btn,
     .rules > summary::before { display: none !important; }
     .container { padding: 0; max-width: none; }
     .page-head { margin-bottom: 10px; }
@@ -1384,6 +1415,19 @@
             <div class="sort-list" id="sortListBox"></div>
             <button class="ghost small sort-add" id="sortAddBtn" type="button" title="再添加一条排序依据">+ 添加排序依据</button>
             <input type="text" id="sortList" class="visually-hidden" aria-hidden="true" tabindex="-1">
+          </div>
+
+          <div class="adv-sec exc-edit">
+            <div class="adv-sub" data-tip="列在这里的学生不参与该班的统计、网页表格与导出。名单按班级分别保存，导入新文件或刷新页面后依然有效；这里只影响统计，不会改动导入的数据。">排除学生</div>
+            <div class="setting-row exc-row">
+              <label for="excClass">班级</label>
+              <select id="excClass" title="选择要设置排除名单的班级"></select>
+              <span class="exc-state" id="excState"></span>
+            </div>
+            <textarea id="excNames" placeholder="每行一个姓名，例如：&#10;张三&#10;李四" title="每行一个姓名；修改后自动重新统计。留空即不排除任何学生。"></textarea>
+            <div class="setting-row">
+              <button class="ghost small" type="button" id="excClearBtn" title="清空当前所选班级的排除名单">清空本班</button>
+            </div>
           </div>
         </div>
 
@@ -1990,6 +2034,50 @@ function loadDateRanges() {
   } catch (e) {}
 }
 
+/* 排除名单持久化（按班级分别保存）
+   转班/退课学生的账号仍会出现在 ClassUp 导出里，把姓名列进来即可永久排除。
+   与姓名列表（白名单）互不干扰：白名单决定「统计谁」，这里决定「除此之外还要去掉谁」。 */
+const EXC_KEY = 'dakaExcluded';
+let exclusions = {};
+function loadExclusions() {
+  try {
+    const o = JSON.parse(localStorage.getItem(EXC_KEY) || 'null');
+    if (!o || typeof o !== 'object') return;
+    for (const k in o) {
+      if (!Array.isArray(o[k])) continue;
+      const names = Array.from(new Set(o[k].map(normalizeName).filter(Boolean)));
+      if (names.length) exclusions[k] = names;
+    }
+  } catch (e) {}
+}
+function saveExclusions() {
+  try {
+    const o = {};
+    for (const k in exclusions) {
+      if (exclusions[k] && exclusions[k].length) o[k] = exclusions[k];
+    }
+    if (Object.keys(o).length) localStorage.setItem(EXC_KEY, JSON.stringify(o));
+    else localStorage.removeItem(EXC_KEY);
+  } catch (e) {}
+}
+function excludedNames(className) { return exclusions[className] || []; }
+function excludedSet(className) { return new Set(exclusions[className] || []); }
+function setClassExclusions(className, list) {
+  const names = Array.from(new Set((list || []).map(normalizeName).filter(Boolean)));
+  if (names.length) exclusions[className] = names;
+  else delete exclusions[className];
+  saveExclusions();
+}
+function addExclusion(className, name) {
+  const n = normalizeName(name);
+  if (!className || !n) return false;
+  const names = excludedNames(className).slice();
+  if (names.includes(n)) return false;
+  names.push(n);
+  setClassExclusions(className, names);
+  return true;
+}
+
 /* 主题 */
 function applyTheme(cfg) {
   const t = THEMES[cfg.theme] || THEMES.default;
@@ -2472,6 +2560,7 @@ function dateToolsHTML(group) {
     <span class="dt-sep">至</span>
     <select class="dt-to" title="结束日期：表格与统计到这一天为止；选「不限」表示一直统计到最后一个有任务的日期">${opts(to)}</select>
     <span class="dt-count ${filtered ? 'partial' : 'all'}" title="当前参与统计的日期数量；截取后总天数、平均分、达标率都会按这些日期重算">${label}</span>
+    ${excludedNames(cname).length ? `<span class="dt-count exc" title="已从本班统计、网页表格与导出中排除 ${excludedNames(cname).length} 名学生；可在「高级设置 → 名单整理 → 排除学生」里修改">已排除 ${excludedNames(cname).length} 人</span>` : ''}
     <button class="ghost small dt-reset" type="button" title="恢复为该班级的全部日期">恢复全部</button>
     <span class="dt-hint">两侧都选「不限」即统计全部日期；只截取一侧时，另一侧不会跟着变。</span>
   </div>`;
@@ -2657,7 +2746,7 @@ function buildTableHTML(rows, dates, dateTaskTypes, cfg, refRows) {
   const pal = paletteOf(cfg);
   for (const s of rows) {
     html.push('<tr>');
-    html.push(`<td class="name" scope="row" title="${escapeHtml(s.name + (s.className ? '（' + s.className + '）' : ''))}">${escapeHtml(s.name)}</td>`);
+    html.push(`<td class="name" scope="row" title="${escapeHtml(s.name + (s.className ? '（' + s.className + '）' : ''))}">${escapeHtml(s.name)}<button class="exc-btn" type="button" data-name="${escapeHtml(s.name)}" title="把「${escapeHtml(s.name)}」排除出本班统计" aria-label="排除 ${escapeHtml(s.name)}">⊘</button></td>`);
     for (const d of showDates) {
       const dk = dateKey(d);
       const types = dateTaskTypes[dk] || [];
@@ -2711,7 +2800,7 @@ function buildSummaryTableHTML(rows, dates, dateTaskTypes, cfg) {
   const dayCounts = taskDayCounts(dates, dateTaskTypes);
   for (const s of rows) {
     html.push('<tr>');
-    html.push(`<td class="name" scope="row" title="${escapeHtml(s.name + (s.className ? '（' + s.className + '）' : ''))}">${escapeHtml(s.name)}</td>`);
+    html.push(`<td class="name" scope="row" title="${escapeHtml(s.name + (s.className ? '（' + s.className + '）' : ''))}">${escapeHtml(s.name)}<button class="exc-btn" type="button" data-name="${escapeHtml(s.name)}" title="把「${escapeHtml(s.name)}」排除出本班统计" aria-label="排除 ${escapeHtml(s.name)}">⊘</button></td>`);
     for (const tt of types) {
       let pass = 0, submit = 0;
       for (const d of dates) {
@@ -2800,11 +2889,11 @@ function renderTable(groups, cfg) {
           ${tools}
           <div class="group-stats">${statsHTML(st, cfg)}</div>
           ${hint}
-          <div class="table-wrap">${built.html}</div>
+          <div class="table-wrap" data-cname="${escapeHtml(g.className)}">${built.html}</div>
         </div>`
       );
     } else {
-      parts.push(`<div class="table-group">${tools}${hint}<div class="table-wrap">${built.html}</div></div>`);
+      parts.push(`<div class="table-group">${tools}${hint}<div class="table-wrap" data-cname="${escapeHtml(g.className)}">${built.html}</div></div>`);
     }
   });
 
@@ -3015,6 +3104,7 @@ function renameClass(id) {
     }
     if (dateRanges[old] && !dateRanges[n]) { dateRanges[n] = dateRanges[old]; delete dateRanges[old]; }
     saveDateRanges();
+    if (exclusions[old] && !exclusions[n]) { exclusions[n] = exclusions[old]; delete exclusions[old]; saveExclusions(); }
     rebuildFromFiles();
     syncNameList();
     renderFileList();
@@ -3102,6 +3192,7 @@ function rebuildFromFiles() {
     if (!classList.includes(k)) delete dateRanges[k];
   }
   saveDateRanges();
+  syncExcEditor();
 }
 
 function updateWlFlag() {
@@ -3253,6 +3344,14 @@ function buildGroups(cfg) {
   if (whitelist.length) {
     const set = new Set(whitelist);
     students = students.filter(s => set.has(s.name));
+  }
+  if (Object.keys(exclusions).length) {
+    const excByClass = new Map();
+    for (const c in exclusions) excByClass.set(c, new Set(exclusions[c]));
+    students = students.filter(s => {
+      const set = excByClass.get(s.className);
+      return !(set && set.has(normalizeName(s.name)));
+    });
   }
   if (!students.length) return [];
 
@@ -4461,6 +4560,70 @@ document.getElementById('wlResyncBtn').addEventListener('click', () => {
   toast('已按当前全部学生重新生成姓名列表');
 });
 
+/* 排除名单：设置区编辑 + 表格内一键排除
+   名单按班级分开保存（localStorage），与姓名列表互不影响 */
+const excClassSel = document.getElementById('excClass');
+const excNamesEl = document.getElementById('excNames');
+const excStateEl = document.getElementById('excState');
+const excClearBtn = document.getElementById('excClearBtn');
+
+function syncExcEditor() {
+  if (!excClassSel) return;
+  const prev = excClassSel.value;
+  const classes = classList.slice();
+  excClassSel.innerHTML = classes.length
+    ? classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')
+    : '<option value="">（还没有导入班级）</option>';
+  if (prev && classes.includes(prev)) excClassSel.value = prev;
+  const cname = excClassSel.value || '';
+  excNamesEl.value = cname ? excludedNames(cname).join('\n') : '';
+  excNamesEl.disabled = !cname;
+  excClearBtn.disabled = !cname;
+  const n = cname ? excludedNames(cname).length : 0;
+  excStateEl.textContent = !cname ? '' : (n ? `已排除 ${n} 人` : '没有排除任何学生');
+  excStateEl.className = 'exc-state' + (n ? ' on' : '');
+}
+
+const applyExcEditor = debounce(() => {
+  const cname = excClassSel.value;
+  if (!cname) return;
+  setClassExclusions(cname, excNamesEl.value.split('\n'));
+  const n = excludedNames(cname).length;
+  excStateEl.textContent = n ? `已排除 ${n} 人` : '没有排除任何学生';
+  excStateEl.className = 'exc-state' + (n ? ' on' : '');
+  runStats();
+}, 400);
+
+excNamesEl.addEventListener('input', applyExcEditor);
+excNamesEl.addEventListener('blur', () => {
+  const cname = excClassSel.value;
+  if (!cname) return;
+  setClassExclusions(cname, excNamesEl.value.split('\n'));
+  excNamesEl.value = excludedNames(cname).join('\n');
+});
+excClassSel.addEventListener('change', syncExcEditor);
+excClearBtn.addEventListener('click', () => {
+  const cname = excClassSel.value;
+  if (!cname) return;
+  setClassExclusions(cname, []);
+  syncExcEditor();
+  runStats();
+  toast('已清空本班排除名单');
+});
+
+document.getElementById('tableWrap').addEventListener('click', e => {
+  const btn = e.target && e.target.closest ? e.target.closest('.exc-btn') : null;
+  if (!btn) return;
+  const host = btn.closest('.table-wrap');
+  const cname = (host && host.dataset) ? host.dataset.cname : '';
+  const name = (btn.dataset && btn.dataset.name) ? btn.dataset.name : '';
+  if (!cname || !name) return;
+  if (!addExclusion(cname, name)) { toast(`「${name}」已经在排除名单里了`); return; }
+  syncExcEditor();
+  runStats();
+  toast(`已排除「${name}」（可在「高级设置 → 名单整理 → 排除学生」里恢复）`);
+});
+
 document.getElementById('searchInput').addEventListener('input', debounce(e => {
   searchQuery = e.target.value || '';
   if (currentGroups.length) renderResults();
@@ -4750,12 +4913,14 @@ initClassTabKeys();
 if (!loadCfg()) applyCfgMap(DEFAULTS);
 renderSortRows();
 loadDateRanges();
+loadExclusions();
 applyTheme(getConfig());
 renderInfo(getConfig());
 syncLinkages();
 document.getElementById('reportTitle').value = 'ClassIn 打卡统计表';
 renderFileList();
 updateWlFlag();
+syncExcEditor();
 clearResults();
 setStoreInfo();
 checkStoredSession();
