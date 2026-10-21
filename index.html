@@ -910,10 +910,8 @@
   }
   .exc-btn:hover { opacity: 1; background: #fee2e2; color: var(--bad-fg); transform: none; }
   .exc-btn:focus-visible { opacity: 1; outline: 2px solid var(--primary); outline-offset: 1px; }
-  /* 排除名单编辑区（高级设置 → 名单整理） */
-  .exc-edit textarea { width: 100%; min-height: 72px; }
-  .exc-edit .exc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .exc-edit .exc-row select { width: auto; min-width: 130px; }
+  /* 排除名单（数据导入卡内，紧跟姓名列表；textarea 沿用 .name-list 的样式） */
+  .exc-edit .exc-cls { width: auto; min-width: 112px; height: 30px; padding: 0 8px; font-size: 12px; }
   .exc-edit .exc-state { font-size: 12px; color: var(--muted); }
   .exc-edit .exc-state.on { color: var(--bad-fg); font-weight: 600; }
   /* 结果表限高：整框不超过窗口，纵向与横向滚动条都留在框内，随时可拖（无限高会把横向滚动条
@@ -1303,6 +1301,16 @@
       <textarea id="nameWhitelist" placeholder="每行一个姓名，例如：&#10;张三&#10;李四"></textarea>
     </div>
 
+    <div class="name-list exc-edit">
+      <div class="field-label">
+        <span>排除名单（按班级，列在这里的学生不参与该班统计；名单会保存，导入新文件后依然有效）</span>
+        <select id="excClass" class="exc-cls" title="选择要设置排除名单的班级"></select>
+        <span class="exc-state" id="excState"></span>
+        <button class="ghost small" type="button" id="excClearBtn" title="清空当前所选班级的排除名单">清空本班</button>
+      </div>
+      <textarea id="excNames" placeholder="每行一个姓名，例如：&#10;张三&#10;李四" title="每行一个姓名；修改后自动重新统计。留空即不排除任何学生。"></textarea>
+    </div>
+
     <div class="restore-bar" id="restoreBar" hidden>
       <span id="restoreText"></span>
       <button class="secondary small" type="button" id="restoreBtn">恢复</button>
@@ -1415,19 +1423,6 @@
             <div class="sort-list" id="sortListBox"></div>
             <button class="ghost small sort-add" id="sortAddBtn" type="button" title="再添加一条排序依据">+ 添加排序依据</button>
             <input type="text" id="sortList" class="visually-hidden" aria-hidden="true" tabindex="-1">
-          </div>
-
-          <div class="adv-sec exc-edit">
-            <div class="adv-sub" data-tip="列在这里的学生不参与该班的统计、网页表格与导出。名单按班级分别保存，导入新文件或刷新页面后依然有效；这里只影响统计，不会改动导入的数据。">排除学生</div>
-            <div class="setting-row exc-row">
-              <label for="excClass">班级</label>
-              <select id="excClass" title="选择要设置排除名单的班级"></select>
-              <span class="exc-state" id="excState"></span>
-            </div>
-            <textarea id="excNames" placeholder="每行一个姓名，例如：&#10;张三&#10;李四" title="每行一个姓名；修改后自动重新统计。留空即不排除任何学生。"></textarea>
-            <div class="setting-row">
-              <button class="ghost small" type="button" id="excClearBtn" title="清空当前所选班级的排除名单">清空本班</button>
-            </div>
           </div>
         </div>
 
@@ -2560,7 +2555,7 @@ function dateToolsHTML(group) {
     <span class="dt-sep">至</span>
     <select class="dt-to" title="结束日期：表格与统计到这一天为止；选「不限」表示一直统计到最后一个有任务的日期">${opts(to)}</select>
     <span class="dt-count ${filtered ? 'partial' : 'all'}" title="当前参与统计的日期数量；截取后总天数、平均分、达标率都会按这些日期重算">${label}</span>
-    ${excludedNames(cname).length ? `<span class="dt-count exc" title="已从本班统计、网页表格与导出中排除 ${excludedNames(cname).length} 名学生；可在「高级设置 → 名单整理 → 排除学生」里修改">已排除 ${excludedNames(cname).length} 人</span>` : ''}
+    ${excludedNames(cname).length ? `<span class="dt-count exc" title="已从本班统计、网页表格与导出中排除 ${excludedNames(cname).length} 名学生；可在「数据导入 → 排除名单」里修改">已排除 ${excludedNames(cname).length} 人</span>` : ''}
     <button class="ghost small dt-reset" type="button" title="恢复为该班级的全部日期">恢复全部</button>
     <span class="dt-hint">两侧都选「不限」即统计全部日期；只截取一侧时，另一侧不会跟着变。</span>
   </div>`;
@@ -4621,7 +4616,7 @@ document.getElementById('tableWrap').addEventListener('click', e => {
   if (!addExclusion(cname, name)) { toast(`「${name}」已经在排除名单里了`); return; }
   syncExcEditor();
   runStats();
-  toast(`已排除「${name}」（可在「高级设置 → 名单整理 → 排除学生」里恢复）`);
+  toast(`已排除「${name}」（可在「数据导入 → 排除名单」里恢复）`);
 });
 
 document.getElementById('searchInput').addEventListener('input', debounce(e => {
