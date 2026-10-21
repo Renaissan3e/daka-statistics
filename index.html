@@ -888,13 +888,19 @@
   /* 已排除人数（沿用日期工具栏的计数样式，换成警示色以便一眼看出这个班被排除了人） */
   .date-tools .dt-count.exc { background: #fee2e2; color: var(--bad-fg); }
   /* 表格姓名旁的排除按钮：常驻但压淡，悬停才醒目，避免被当成「删除学生」 */
+  /* 表格姓名旁的排除按钮：绝对定位在姓名格右侧，让所有行的 ⊘ 对齐成一列，
+     也不会把居中的姓名挤偏；姓名格左右各留 18px，避免长姓名压到按钮上 */
+  table.result td.name { padding-left: 18px; padding-right: 18px; }
   .exc-btn {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    margin-top: -8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 16px;
     height: 16px;
-    margin-left: 4px;
     padding: 0;
     border: none;
     border-radius: 50%;
@@ -903,7 +909,6 @@
     font-size: 11px;
     font-weight: 400;
     line-height: 1;
-    vertical-align: middle;
     cursor: pointer;
     opacity: .45;
     transition: opacity .15s, background .15s, color .15s;
