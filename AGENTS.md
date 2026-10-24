@@ -29,12 +29,20 @@ Netlify 自 2026-07-28 起，新建团队默认「项目私有」。私有项目
 
 Netlify 会在返回的 HTML 里插入**仓库中并不存在**的内容。比对线上与本地时先排除，其余**应当逐字节一致**。
 
-**正式站**（2026-10-16 实测）：
+**正式站**（2026-10-24 实测）：
 
 | 注入内容 | 位置 | 说明 |
 |---|---|---|
-| `<!-- netlify.new ... -->` | 文档开头 | 纯注释，不可见、无副作用 |
+| 3 行 HTML 注释（含 `netlify.new` 链接，共 325 字符） | `<head>` 里，`<meta charset="UTF-8">` 与 `<meta name="viewport">` 之间（当前落在第 5–7 行） | 纯注释，不可见、无副作用。**文案与位置都会变**（曾是一行 `<!-- netlify.new … -->` 挂在文档最开头，后来变成 3 行「This site is hosted on Netlify…」挪进 `<head>`），所以按「含 `netlify.new` 的注释」识别，**不要按行号或首行文字去匹配** |
 | `/.netlify/scripts/hud` | 文档末尾 | 「Powered by Netlify」角标脚本。已在项目设置里关闭角标，故当前**不再出现** |
+
+按内容剥离这条注释（位置会变，别写死行号）：
+
+```powershell
+$i = $html.IndexOf('netlify.new')
+$s = $html.LastIndexOf('<!--', $i); $e = $html.IndexOf('-->', $i) + 3
+$stripped = $html.Remove($s, $e - $s)   # 再删掉它留下的一个空行即可逐字节比对
+```
 
 **Deploy Preview** 另有**预览专用**注入，正式站没有（共多 4 行）：
 
