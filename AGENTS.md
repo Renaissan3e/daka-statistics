@@ -44,12 +44,13 @@ $s = $html.LastIndexOf('<!--', $i); $e = $html.IndexOf('-->', $i) + 3
 $stripped = $html.Remove($s, $e - $s)   # 再删掉它留下的一个空行即可逐字节比对
 ```
 
-**Deploy Preview** 另有**预览专用**注入，正式站没有（共多 4 行）：
+**Deploy Preview** 另有**预览专用**注入，正式站没有（2026-10-25 实测：共多 4 行，整块位于 `</html>` 之后）：
 
 | 注入内容 | 位置 | 说明 |
 |---|---|---|
-| `<div data-netlify-deploy-id="…" data-netlify-site-id="…" data-vcs="github" style="position:fixed">` | `</body>` 之前 | 预览评论工具的挂载点 |
-| `<script async src="/.netlify/scripts/cdp"></script>` | `</body>` 之后 | 预览协作脚本 |
+| 4 行 `<div data-netlify-deploy-id="…" data-netlify-site-id="…" data-vcs="github" style="position:fixed">` | `</html>` 之后 | 预览评论工具的挂载点，**内部还包着**下面两行，整块都是预览专用 |
+| 块内一行 `<!-- This div is automatically inserted by Netlify for all Deploy Preview URLs. -->` | 上面那个 div 内部 | 纯注释 |
+| 块内一行 `<script async src="/.netlify/scripts/cdp"></script>` | 上面那个 div 内部 | 预览协作脚本 |
 
 预览站控制台里的 `ERR_CONNECTION_CLOSED` 通常来自 `/.netlify/scripts/cdp`，**不是页面本身的问题**——正式站的外部脚本数为 0、控制台报错为 0。
 
@@ -65,16 +66,16 @@ $stripped = $html.Remove($s, $e - $s)   # 再删掉它留下的一个空行即�
 
 ## 4. 代码结构
 
-`index.html` 是单一自包含文件，4929 行 / 1.1 MB：
+`index.html` 是单一自包含文件，5048 行 / 1.1 MB：
 
 | 部分 | 位置 | 体积 |
 |---|---|---|
-| 业务代码（网页 + 脚本） | 第 1–1595 行、第 1617–4929 行 | 约 189 KB |
-| 第三方库（ExcelJS、JSZip、buffer、safe-buffer） | 第 **1596、1603、1615、1616** 四行 | 约 919 KB |
+| 业务代码（网页 + 脚本） | 第 1–1630 行、第 1652–5048 行 | 约 193 KB |
+| 第三方库（ExcelJS、JSZip、buffer、safe-buffer） | 第 **1631、1638、1650、1651** 四行 | 约 919 KB |
 
 - 那 4 个巨行约占全文 83%，是压缩后的第三方库，**永远不要碰**；改业务代码时不要重新格式化全文，否则会产生无意义的巨大 diff。
-- 第 1569–1593 行是 ExcelJS 的 **MIT 许可证全文与来源声明**（紧邻库区块）。**法律上必须保留**：整理注释、精简文件时不得删除或改写；库内所有 `/*!` 许可证注释同理。
-- 上表行号是 2026-10-18 的快照。增删业务代码会让它们平移，**引用行号前先重新确认**（数长度大于 5000 字符的行即可）。
+- 第 1604–1628 行是 ExcelJS 的 **MIT 许可证全文与来源声明**（紧邻库区块）。**法律上必须保留**：整理注释、精简文件时不得删除或改写；库内所有 `/*!` 许可证注释同理。
+- 上表行号是 2026-10-25 的快照。增删业务代码会让它们平移，**引用行号前先重新确认**（数长度大于 5000 字符的行即可）。
 
 ## 5. 修改原则
 
@@ -136,3 +137,4 @@ $stripped = $html.Remove($s, $e - $s)   # 再删掉它留下的一个空行即�
 4. **班级名要取末段**（`guessClassName`）：ClassIn 导出文件名形如「平台_活动_机构_学期_班级名_时间戳.csv」，不能用宽松正则匹配，否则「E4」会匹配到「E4A」等，把多个班合并成同一个。
 5. **列宽正好等于 9 会被丢列**（`exportExcel` 的列结构）：ExcelJS 把宽度正好为 9 视为「未自定义」并丢弃整列。宽度为 9 的列（如「平均分」列）必须补一个列级默认格式，才能被强制写进 `<cols>`，否则 Excel 打开时按默认宽度 8.43 显示。
 6. **导出的右侧统计列只能各自合并自身上下两格**（导出表头合并）：一旦写成从「总天数」一路合并到最后一列，会连带吞掉「平均分」和右侧重复姓名列的表头文字。
+7. **结果卡片标题行必须允许换行**（`.card-title`）：它是 flex 行，里面的按钮都是 `flex: none`。去掉 `flex-wrap: wrap` 后，窗口窄于约 420px 时按钮会撑出卡片、页面出现横向滚动，标题文字还会被压成一列（每行一个字）；标题 `<span>` 也需要 `flex: none`，否则会被压到极窄。
