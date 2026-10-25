@@ -117,11 +117,13 @@
   .card-title {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;          /* 窄窗口时按钮换到下一行，而不是撑出卡片 */
     gap: 8px;
     font-size: 15px;
     font-weight: 700;
     margin: 0 0 12px;
   }
+  .card-title > span:first-of-type { flex: none; white-space: nowrap; }
   .card-title::before {
     content: '';
     width: 4px;
