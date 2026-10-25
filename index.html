@@ -1153,6 +1153,19 @@
   .confirm-msg { font-size: 14px; color: var(--text); line-height: 1.65; }
   .confirm-foot { display: flex; gap: 10px; justify-content: flex-end; }
 
+  /* 简报提示词弹窗 */
+  .prompt-dialog { position: fixed; inset: 0; z-index: 250; display: flex; align-items: center; justify-content: center; }
+  .prompt-dialog[hidden] { display: none; }   /* display:flex 会盖掉 [hidden]，必须显式声明 */
+  .pd-panel { width: min(720px, 94vw); max-height: 88vh; overflow: auto; }
+  .pd-head { display: flex; flex-direction: column; gap: 4px; }
+  .pd-sub { font-size: 12.5px; color: var(--muted); line-height: 1.6; font-weight: 400; }
+  .pd-text { width: 100%; min-height: 300px; max-height: 44vh; font-size: 13px; line-height: 1.65; resize: vertical; }
+  .pd-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+  .pd-tags code { background: #eef4ff; color: var(--primary); border-radius: 5px; padding: 1px 6px; font-size: 11.5px; cursor: pointer; }
+  .pd-tags code:hover { background: #dbe7ff; }
+  .pd-foot { display: flex; gap: 10px; align-items: center; }
+  .pd-foot .grow { flex: 1; }
+
   /* 提示消息 */
   .toast {
     position: fixed;
@@ -1533,6 +1546,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
         导出 Excel
       </button>
+      <button id="promptBtn" class="ghost small" type="button" title="编辑「写作要求」这段提示词：统计数据仍自动生成，只有交给 AI 的写作要求可改">提示词</button>
     </h2>
 
     <div class="report-info">
@@ -1562,6 +1576,25 @@
     <div class="tables-host" id="tableWrap"></div>
   </div>
 
+</div>
+
+<!-- 简报提示词编辑 -->
+<div class="prompt-dialog" id="promptDialog" hidden>
+  <div class="confirm-mask" data-pd="mask"></div>
+  <div class="confirm-panel pd-panel" role="dialog" aria-modal="true" aria-label="简报提示词">
+    <div class="pd-head">
+      <b>简报提示词</b>
+      <span class="pd-sub">只影响「写作要求」这一段。总体情况、板块表现、名单速览与成绩表仍按导入数据自动生成；点下方占位符可插入到光标处。</span>
+    </div>
+    <textarea id="promptTemplate" class="pd-text" spellcheck="false" placeholder="在这里写交给 AI 的写作要求…"></textarea>
+    <div class="pd-tags" id="pdTags"></div>
+    <div class="pd-foot">
+      <button type="button" class="ghost small" id="promptResetBtn" title="把提示词恢复成默认内容">恢复默认</button>
+      <span class="grow"></span>
+      <button type="button" class="cf-btn ghost" id="promptCancelBtn">取消</button>
+      <button type="button" class="cf-btn" id="promptSaveBtn">保存</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1674,6 +1707,32 @@ const THEMES = {
 };
 
 /* 默认设置 */
+/* 简报提示词：只有这一段是「交给 AI 的写作要求」，可以整段编辑。
+   占位符由导入数据自动填充，见 PROMPT_PLACEHOLDERS；未知占位符原样保留，方便发现拼错。 */
+const DEFAULT_PROMPT = [
+  '请依据以上数据，为「{{班级}}」写一份可直接发到班级群的打卡简报。',
+  '',
+  '**📊 整体概况：**',
+  '用 2～4 句话完成：① 结合达标率 {{达标率}}%，判断整体打卡的积极性与坚持度；② 依据上文「板块表现」，指出哪个板块表现最好、哪个板块出现波动；③ 针对波动最明显的板块，给出一句具体、可执行的学习建议。',
+  '',
+  '**🏆 全勤之星（{{天数}}天全打卡）**',
+  '第一行：全勤同学姓名，用「、」分隔，不加任何其他文字。',
+  '第二行：一句鼓励的话，点出「{{天数}}天都按时完成」以及「{{任务类型}}」这类具体细节。',
+  '',
+  '**💎 高质量打卡（平均分{{高质量线}}以上）**',
+  '第一行：姓名（平均分），用「、」分隔，平均分保留一位小数，按平均分从高到低排列。',
+  '第二行：一句表扬的话，肯定他们在准确率、发音标准、坚持度上的表现。',
+  '',
+  '**通用要求**',
+  '- 语气温暖、以鼓励为主，可适当使用 emoji 和「~」，像老师给孩子的每周反馈',
+  '- 直接使用学生姓名，不要复述表格中的数字',
+  '- 不要提及未达标的同学，更不要公开点名批评',
+  '- 每个板块之间空一行，全文 200～400 字',
+  '- 「{{任务类型}}」和「板块表现」里的名称都是 ClassIn 的活动名称（例如「单词」指一项练习），请照原样引用，不要扩写、翻译或解释它们的含义，也不要把它们当成需要讲解的知识内容'
+].join('\n');
+const PROMPT_PLACEHOLDERS = ['班级', '学生数', '达标人数', '未达标人数', '达标率', '天数', '区间', '任务类型', '高质量线', '达标分', '全勤名单', '高质量名单'];
+let promptTemplateText = DEFAULT_PROMPT;
+
 const DEFAULTS = {
   passScore: 80,
   dayRule: 'all_pass',
@@ -1691,7 +1750,8 @@ const DEFAULTS = {
   showRightName: true,
   onlyDatesWithData: false,
   taskKeywords: '',
-  theme: 'default'
+  theme: 'default',
+  promptTemplate: DEFAULT_PROMPT
 };
 
 const CONFIG_IDS = Object.keys(DEFAULTS);
@@ -1703,7 +1763,6 @@ const SORT_FIELDS = [
 ];
 const CFG_KEY = 'dakaCfg_v3';
 const LEGACY_CFG_KEYS = ['dakaCfg_v2', 'dakaCfg'];
-const HIGH_AVG_CN = ['', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'];
 
 /* 工具函数 */
 function normalizeName(s) {
@@ -1906,7 +1965,8 @@ function getConfig() {
     showRightName: document.getElementById('showRightName').checked,
     onlyDatesWithData: document.getElementById('onlyDatesWithData').checked,
     taskKeywords: readText('taskKeywords', DEFAULTS.taskKeywords),
-    theme: readSel('theme', Object.keys(THEMES), DEFAULTS.theme)
+    theme: readSel('theme', Object.keys(THEMES), DEFAULTS.theme),
+    promptTemplate: promptTemplateText
   };
 }
 
@@ -1915,6 +1975,7 @@ function saveCfg() {
   try {
     const o = {};
     CONFIG_IDS.forEach(id => {
+      if (id === 'promptTemplate') { o[id] = promptTemplateText; return; }
       const el = document.getElementById(id);
       if (!el) return;
       o[id] = el.type === 'checkbox' ? el.checked : el.value;
@@ -1941,6 +2002,9 @@ function applyCfgMap(o) {
     } else if (el.type === 'color') {
       if (!hexToRgb(v)) return;
       el.value = ('#' + String(v).trim().replace(/^#/, '')).toLowerCase();
+    } else if (el.tagName === 'TEXTAREA') {
+      promptTemplateText = String(v == null ? '' : v).trim() ? String(v) : DEFAULT_PROMPT;
+      el.value = promptTemplateText;
     } else if (el.type === 'text') {
       el.value = (id === 'sortList')
         ? normalizeSortList(Array.isArray(v) ? v.join(',') : v)
@@ -4000,50 +4064,44 @@ function buildMarkdown(onlyIndex) {
   L.push('## 写作要求');
   L.push('');
   const multiBlocks = blocks.length > 1;
-  if (multiBlocks) {
-    L.push(`以上数据包含 ${blocks.length} 个班级（${blocks.map(b => b.className).join('、')}）。`);
-    L.push('请**按班级分别**写简报：一个班级输出一整段，顺序与上面章节一致，班级之间空两行；不要合并成一段，也不要跨班混用学生姓名或数据。');
-    L.push('');
-    L.push('每个班级都严格按下面的三个板块输出，标题、emoji 与顺序都不要改动，也不要新增或删减板块：');
-    L.push('');
-  } else {
-    L.push('请依据以上数据，为我生成一段可直接发送到班级群的打卡简报。**严格按以下三个板块输出，标题、emoji 与顺序都不要改动，也不要新增或删减板块：**');
-    L.push('');
-  }
-
   for (const b of blocks) {
     const ownDatesW = (b.dates || []).filter(d => (b.dateTaskTypes[dateKey(d)] || []).length);
     const showDatesW = getVisibleDates(b.rows, ownDatesW, b.dateTaskTypes, cfg);
     const s = statsOf(b.rows, showDatesW, cfg);
-    const dayText = String(s.dates);
     const types = [...new Set(showDatesW.flatMap(d => b.dateTaskTypes[dateKey(d)] || []))];
-    const taskPhrase = types.length
-      ? `${types.join('、')}${HIGH_AVG_CN[types.length] || types.length}项天天不落`
-      : '';
+    const hi = b.rows.filter(x => x.avg != null && x.avg >= cfg.highAvg).sort((a2, b2) => b2.avg - a2.avg);
+    const full = b.rows.filter(x => x.totalDays >= s.dates && s.dates > 0);
+    const promptCtx = {
+      '班级': b.className || '',
+      '学生数': s.students,
+      '达标人数': s.ok,
+      '未达标人数': s.bad,
+      '达标率': s.rate,
+      '天数': s.dates,
+      '区间': s.range,
+      '任务类型': types.join('、') || '各项任务',
+      '高质量线': cfg.highAvg,
+      '达标分': cfg.passScore,
+      '全勤名单': full.length ? full.map(x => x.name).join('、') : '无',
+      '高质量名单': hi.length ? hi.map(x => `${x.name}（${x.avg.toFixed(1)}）`).join('、') : '无'
+    };
     if (multiBlocks) {
       L.push(`### 以下要求仅适用于「${b.className}」`);
       L.push('');
     }
-    L.push('**📊 整体概况：**');
-    L.push(`用 2～4 句话完成，需包含三点：① 整体打卡积极性与坚持程度的判断（结合该班达标率 ${s.rate}%）；② 依据该班「板块表现」指出哪个板块表现最好、哪个板块出现波动；③ 针对波动最明显的板块，给出一句具体、可执行的学习建议（如注意读音、先跟读再朗读、加强背诵巩固等）。`);
-    L.push('');
-    L.push(`**🏆 全勤之星（${dayText}天全打卡）**`);
-    L.push('第一行：全勤同学姓名，用「、」分隔，不加任何其他文字。');
-    L.push(`第二行：一句鼓励的话，点出「${dayText}天都按时完成」${taskPhrase ? `「${taskPhrase}」` : ''}这类具体细节。`);
-    L.push('');
-    L.push(`**💎 高质量打卡（平均分${cfg.highAvg}以上）**`);
-    L.push('第一行：姓名（平均分），用「、」分隔，平均分保留一位小数，按平均分从高到低排列。');
-    L.push('第二行：一句表扬的话，肯定他们在准确率、发音标准、坚持度上的表现。');
+    L.push(renderPromptTemplate(cfg.promptTemplate, promptCtx));
     L.push('');
   }
-
-  L.push('**通用要求**');
-  L.push('- 语气温暖、以鼓励为主，可适当使用 emoji 和「~」，像老师给孩子的每周反馈');
-  L.push('- 直接使用学生姓名，不要复述表格中的数字');
-  if (multiBlocks) L.push('- 每个班段的名单只能取自该班自己的「名单速览」，全勤与达标率也必须用该班的数字');
-  L.push('- 不要提及未达标的同学，更不要公开点名批评');
-  L.push('- 每个板块之间空一行' + (multiBlocks ? '，每个班段 200～400 字' : '，全文 200～400 字'));
   return L.join('\n');
+}
+
+/* 把 {{占位符}} 换成自动识别的数据；不认识的占位符原样保留，方便发现拼错 */
+function renderPromptTemplate(tpl, ctx) {
+  let text = String(tpl == null ? '' : tpl);
+  if (!text.trim()) text = DEFAULT_PROMPT;
+  return text.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (m, k) => (
+    Object.prototype.hasOwnProperty.call(ctx, k) ? String(ctx[k]) : m
+  ));
 }
 
 /* 确认弹窗 */
@@ -4509,6 +4567,64 @@ exportBtn.addEventListener('click', () => {
   });
 });
 copyMdBtn.addEventListener('click', () => copyMarkdown());
+
+/* 简报提示词编辑 */
+const promptDialog = document.getElementById('promptDialog');
+const promptTemplateEl = document.getElementById('promptTemplate');
+const promptTagsEl = document.getElementById('pdTags');
+
+function openPromptDialog() {
+  promptTemplateEl.value = promptTemplateText;
+  promptTagsEl.innerHTML = '<span>可用占位符：</span>' +
+    PROMPT_PLACEHOLDERS.map(k => `<code data-ph="{{${k}}}" title="插入 {{${k}}}">${k}</code>`).join('');
+  promptDialog.hidden = false;
+  promptTemplateEl.focus();
+  try { promptTemplateEl.setSelectionRange(promptTemplateEl.value.length, promptTemplateEl.value.length); } catch (e) {}
+}
+function closePromptDialog() { promptDialog.hidden = true; }
+function insertPromptPlaceholder(ph) {
+  const el = promptTemplateEl;
+  const start = el.selectionStart == null ? el.value.length : el.selectionStart;
+  const end = el.selectionEnd == null ? el.value.length : el.selectionEnd;
+  el.value = el.value.slice(0, start) + ph + el.value.slice(end);
+  el.focus();
+  try { el.setSelectionRange(start + ph.length, start + ph.length); } catch (e) {}
+}
+
+const promptBtn = document.getElementById('promptBtn');
+if (promptBtn) promptBtn.addEventListener('click', openPromptDialog);
+promptTagsEl.addEventListener('click', e => {
+  const code = e.target && e.target.closest ? e.target.closest('code[data-ph]') : null;
+  if (code) insertPromptPlaceholder(code.dataset.ph);
+});
+document.getElementById('promptSaveBtn').addEventListener('click', () => {
+  const v = promptTemplateEl.value;
+  if (!v.trim()) {
+    promptTemplateText = DEFAULT_PROMPT;
+    toast('提示词不能为空，已恢复默认内容');
+  } else {
+    promptTemplateText = v;
+    toast('提示词已保存，下次「复制 Markdown」生效');
+  }
+  saveCfg();
+  closePromptDialog();
+});
+document.getElementById('promptCancelBtn').addEventListener('click', closePromptDialog);
+document.getElementById('promptResetBtn').addEventListener('click', () => {
+  promptTemplateEl.value = DEFAULT_PROMPT;
+  promptTemplateEl.focus();
+});
+promptDialog.querySelector('[data-pd="mask"]').addEventListener('click', closePromptDialog);
+document.addEventListener('keydown', e => {
+  if (promptDialog.hidden) return;
+  if (e.key === 'Escape') { e.stopPropagation(); closePromptDialog(); }
+  else if (e.key === 'Tab') {
+    const list = Array.from(promptDialog.querySelectorAll('button, textarea'));
+    const i = list.indexOf(document.activeElement);
+    if (e.shiftKey) { if (i <= 0) { e.preventDefault(); list[list.length - 1].focus(); } }
+    else if (i >= list.length - 1) { e.preventDefault(); list[0].focus(); }
+  }
+}, true);
 
 clearBtn.addEventListener('click', async () => {
   if (loadedFiles.length && !(await confirmDialog('确定清空所有已加载的文件和统计结果吗？'))) return;
