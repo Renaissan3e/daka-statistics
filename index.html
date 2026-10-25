@@ -1036,7 +1036,7 @@
   .class-tabs:empty { display: none; }
   .table-bar .legend { flex: 0 1 auto; gap: 12px; }
   /* 搜索框 */
-  .table-bar .search-box { flex: 0 1 230px; max-width: 280px; margin-left: auto; }
+  .table-bar .search-box { flex: 0 1 230px; max-width: 280px; margin-left: auto; min-width: 0; }
   .class-tabs-label {
     font-size: 12px;
     color: var(--muted);
@@ -1213,7 +1213,7 @@
       max-height: calc(100vh - var(--nav-h) - 16px);
       max-height: calc(100dvh - var(--nav-h) - 16px);
     }
-    .table-bar .search-box { flex: 1 1 100%; max-width: none; margin-left: 0; }
+    .table-bar .search-box { flex: 1 1 100%; max-width: none; min-width: 0; margin-left: 0; }
     /* 隐藏引导文字 */
     .overview-hint { display: none; }
     .settings-actions button { flex: 1 1 auto; justify-content: center; }
