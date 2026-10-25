@@ -44,12 +44,13 @@ $s = $html.LastIndexOf('<!--', $i); $e = $html.IndexOf('-->', $i) + 3
 $stripped = $html.Remove($s, $e - $s)   # 再删掉它留下的一个空行即可逐字节比对
 ```
 
-**Deploy Preview** 另有**预览专用**注入，正式站没有（共多 4 行）：
+**Deploy Preview** 另有**预览专用**注入，正式站没有（2026-10-25 实测：共多 4 行，整块位于 `</html>` 之后）：
 
 | 注入内容 | 位置 | 说明 |
 |---|---|---|
-| `<div data-netlify-deploy-id="…" data-netlify-site-id="…" data-vcs="github" style="position:fixed">` | `</body>` 之前 | 预览评论工具的挂载点 |
-| `<script async src="/.netlify/scripts/cdp"></script>` | `</body>` 之后 | 预览协作脚本 |
+| 4 行 `<div data-netlify-deploy-id="…" data-netlify-site-id="…" data-vcs="github" style="position:fixed">` | `</html>` 之后 | 预览评论工具的挂载点，**内部还包着**下面两行，整块都是预览专用 |
+| 块内一行 `<!-- This div is automatically inserted by Netlify for all Deploy Preview URLs. -->` | 上面那个 div 内部 | 纯注释 |
+| 块内一行 `<script async src="/.netlify/scripts/cdp"></script>` | 上面那个 div 内部 | 预览协作脚本 |
 
 预览站控制台里的 `ERR_CONNECTION_CLOSED` 通常来自 `/.netlify/scripts/cdp`，**不是页面本身的问题**——正式站的外部脚本数为 0、控制台报错为 0。
 
