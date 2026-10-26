@@ -64,7 +64,7 @@ ClassIn 的打卡成绩导出后是一张整表 CSV，一个班一个文件。�
 
 ## 技术说明
 
-- **单文件网页**：全部代码与依赖都在一个 `index.html` 里（约 5048 行 / 1.1 MB），无构建步骤、无 CDN；下载下来双击也能用
+- **单文件网页**：全部代码与依赖都在一个 `index.html` 里（约 5055 行 / 1.1 MB），无构建步骤、无 CDN；下载下来双击也能用
 - 内嵌第三方库：ExcelJS、JSZip、buffer、safe-buffer
 - Excel 导出由 ExcelJS 生成真正的 `.xlsx`，不是 HTML 表格改名成 `.xls`
 - 托管在 Netlify，`netlify.toml` 中 `publish = "."`，仓库根目录就是发布目录
