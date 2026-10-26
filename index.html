@@ -361,6 +361,10 @@
     font-family: inherit;
     transition: border-color .15s, box-shadow .15s, opacity .15s;
   }
+  /* 下拉框：文字水平居中（展开后的选项列表同样居中），右侧箭头仍由浏览器画在最右 */
+  select { text-align: center; text-align-last: center; }
+  select option { text-align: center; }
+
   textarea {
     padding: 7px 10px;
     border: 1px solid var(--border);
@@ -1195,7 +1199,7 @@
     .adv-grid { grid-template-columns: 1fr; }
     .adv-sec .setting-row { grid-template-columns: 104px minmax(0, 1fr); }
     .adv-sec .setting-row.color-row { grid-template-columns: minmax(0, 1fr) auto; }
-    .adv-sec .sort-row { grid-template-columns: 104px minmax(0, 1fr) 24px; }
+    .adv-sec .sort-row { grid-template-columns: 78px minmax(0, 1fr) 24px; }
     /* 常用设置也用「标签在左、控件在右」，与高级设置同一套对齐 */
     .core-field {
       display: grid;
