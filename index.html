@@ -361,9 +361,6 @@
     font-family: inherit;
     transition: border-color .15s, box-shadow .15s, opacity .15s;
   }
-  /* 下拉框：文字水平居中（展开后的选项列表同样居中），右侧箭头仍由浏览器画在最右 */
-  select { text-align: center; text-align-last: center; }
-  select option { text-align: center; }
 
   textarea {
     padding: 7px 10px;
@@ -1235,6 +1232,24 @@
     /* 辅助文字 +1px */
     .tab-meta, .tab-cut, .c-cut, .c-days, .dt-hint, .cf-hint,
     .legend, .stat-chip.range span { font-size: 12px; }
+  }
+  @media (max-width: 480px) {
+    /* 极窄屏：标签换到控件上方，让下拉框占满整行，选项文字不被截断 */
+    .adv-sec .setting-row:not(.color-row) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px 0;
+    }
+    .adv-sec .setting-row > select,
+    .adv-sec .setting-row > input,
+    .adv-sec .setting-row > .pair { grid-column: 1; }
+    .adv-sec .setting-row > input[type="number"] { width: 88px; justify-self: start; }
+
+    .adv-sec .sort-row { grid-template-columns: minmax(0, 1fr) 24px; gap: 4px 10px; }
+    .adv-sec .sort-row > label { grid-column: 1 / -1; }
+
+    .core-field { grid-template-columns: minmax(0, 1fr); gap: 4px 0; }
+    .core-field > select { width: 100%; }
+    .core-field > input[type="number"] { width: 88px; justify-self: start; }
   }
 
   /* 打印 */
