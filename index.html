@@ -361,6 +361,10 @@
     font-family: inherit;
     transition: border-color .15s, box-shadow .15s, opacity .15s;
   }
+  /* 下拉框：文字水平居中（展开后的选项列表同样居中），右侧箭头仍由浏览器画在最右 */
+  select { text-align: center; text-align-last: center; }
+  select option { text-align: center; }
+
   textarea {
     padding: 7px 10px;
     border: 1px solid var(--border);
@@ -1196,12 +1200,19 @@
     .adv-sec .setting-row { grid-template-columns: 104px minmax(0, 1fr); }
     .adv-sec .setting-row.color-row { grid-template-columns: minmax(0, 1fr) auto; }
     .adv-sec .sort-row { grid-template-columns: 78px minmax(0, 1fr) 24px; }
+    /* 常用设置也用「标签在左、控件在右」，与高级设置同一套对齐 */
+    .core-field {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: center;
+      gap: 6px 10px;
+      flex: 1 1 260px;
+    }
+    .core-field > input[type="number"] { width: 88px; justify-self: start; }
+    .core-field > select { width: 100%; min-width: 0; }
   }
   @media (max-width: 860px) {
     .adv-toggle { margin-left: 0; }
-    .core-field { flex: 1 1 150px; }
-    .core-field > input[type="number"],
-    .core-field > select { width: 100%; min-width: 0; }
   }
   @media (max-width: 768px) {
     .container { padding: 12px 10px 40px; }
