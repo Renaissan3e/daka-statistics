@@ -1193,7 +1193,6 @@
   .dd-preview th { position: sticky; top: 0; background: #f1f5f9; font-weight: 600; }
   .dd-preview th:last-child, .dd-preview td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
   .dd-preview tr:last-child td { border-bottom: none; }
-  .dd-preview tr.miss td { color: var(--state-miss-fg); background: #fff7f7; }
   .dd-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; }
   .dd-note { font-size: 12px; color: var(--muted); min-height: 18px; line-height: 1.6; }
   .dd-note b { color: var(--state-warn-fg); font-weight: 600; }
@@ -4436,18 +4435,21 @@ function renderDaysPanel() {
   }
 
   count.textContent = `共 ${data.group.result.length} 名学生`;
-  box.innerHTML = '<table><thead><tr><th>姓名</th><th>打卡天数</th></tr></thead><tbody>'
-    + data.entries.map(e =>
-      `<tr class="${e.found ? '' : 'miss'}"><td>${escapeHtml(e.label)}</td><td>${e.found ? e.days : '—'}</td></tr>`
-    ).join('')
-    + '</tbody></table>';
-
   const miss = data.entries.filter(e => !e.found).length;
+  const shown = data.entries.filter(e => e.found);
+  if (!shown.length) {
+    box.innerHTML = '<div class="dd-empty">名单里的姓名都不在本班统计中</div>';
+  } else {
+    box.innerHTML = '<table><thead><tr><th>姓名</th><th>打卡天数</th></tr></thead><tbody>'
+      + shown.map(e => `<tr><td>${escapeHtml(e.label)}</td><td>${e.days}</td></tr>`).join('')
+      + '</tbody></table>';
+  }
+
   const bits = [];
   bits.push(data.mode === 'name'
     ? `未填名单：按姓名顺序输出全班 ${data.entries.length} 人`
     : `名单 ${data.entries.length} 人 · 匹配 ${data.entries.length - miss} 人`);
-  if (miss) bits.push(`<b>${miss} 人不在本班统计中，复制后对应行留空</b>`);
+  if (miss) bits.push(`<b>${miss} 人未匹配，已隐藏；复制时对应行留空</b>`);
   if (data.extra) bits.push(`另有 ${data.extra} 人不在名单中，不会被复制`);
   if (data.dup) bits.push(`本班有 ${data.dup} 个重复姓名，按第一行取天数`);
   note.innerHTML = bits.join(' · ');
