@@ -1169,6 +1169,40 @@
   .pd-foot { display: flex; gap: 10px; align-items: center; }
   .pd-foot .grow { flex: 1; }
 
+  /* 复制天数弹窗 */
+  .days-dialog { position: fixed; inset: 0; z-index: 250; display: flex; align-items: center; justify-content: center; }
+  .days-dialog[hidden] { display: none; }   /* display:flex 会盖掉 [hidden]，必须显式声明 */
+  .dd-panel { width: min(640px, 94vw); max-height: 88vh; overflow: auto; }
+  .dd-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .dd-lab { font-size: 13px; color: var(--muted); }
+  .dd-select {
+    min-width: 170px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+  }
+  .dd-count { font-size: 12px; color: var(--muted); }
+  .dd-text { min-height: 88px; max-height: 20vh; }
+  .dd-preview { border: 1px solid var(--border); border-radius: 10px; max-height: 30vh; overflow: auto; }
+  .dd-preview table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .dd-preview th, .dd-preview td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .dd-preview th { position: sticky; top: 0; background: #f1f5f9; font-weight: 600; }
+  .dd-preview th:last-child, .dd-preview td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .dd-preview tr:last-child td { border-bottom: none; }
+  .dd-preview tr.miss td { color: var(--state-miss-fg); background: #fff7f7; }
+  .dd-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; }
+  .dd-note { font-size: 12px; color: var(--muted); min-height: 18px; line-height: 1.6; }
+  .dd-note b { color: var(--state-warn-fg); font-weight: 600; }
+  .dd-hint { font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) {
+    .dd-panel { width: 94vw; }
+    .dd-hint { display: none; }
+  }
+
   /* 提示消息 */
   .toast {
     position: fixed;
@@ -1259,7 +1293,8 @@
     .topnav, .page-sub, #settingsCard, #importCard, .search-box, .dropzone,
     .class-bar, #summaryBar, #viewInfo, #legend, #errorArea, .scroll-hint,
     .chip-x, .settings-actions, .group-copy, .group-stats, .table-bar,
-    #exportBtn, #copyMdBtn, #promptBtn, .name-list, .store-note, .overview-hint,
+    .days-dialog,
+    #exportBtn, #copyMdBtn, #copyDaysBtn, #promptBtn, .name-list, .store-note, .overview-hint,
     .overview-mini, .overview-head::before,
     .date-tools, .date-tools .dt-reset, .exc-btn,
     .rules > summary::before { display: none !important; }
@@ -1570,6 +1605,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
         <span id="copyMdLabel">复制 Markdown</span>
       </button>
+      <button id="copyDaysBtn" class="secondary small" disabled title="按班级复制「总天数」一列：名单留空按姓名顺序，粘贴名单则按名单顺序">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        复制天数
+      </button>
       <button id="exportBtn" class="secondary small" disabled title="把所有班级导出到同一个 Excel 文件（.xlsx），每个班级为独立工作表；工作表顶部会写明统计口径与各颜色的含义">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
         导出 Excel
@@ -1621,6 +1660,32 @@
       <span class="grow"></span>
       <button type="button" class="cf-btn ghost" id="promptCancelBtn">取消</button>
       <button type="button" class="cf-btn" id="promptSaveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 按名单复制打卡天数 -->
+<div class="days-dialog" id="daysDialog" hidden>
+  <div class="confirm-mask" data-dd="mask"></div>
+  <div class="confirm-panel dd-panel" role="dialog" aria-modal="true" aria-label="复制打卡天数">
+    <div class="pd-head">
+      <b>复制打卡天数</b>
+      <span class="pd-sub">按班级复制「总天数」一列。名单留空则按姓名（拼音）顺序；粘贴名单则严格按名单顺序，未匹配的姓名留空行，粘贴到 Excel 后不会挤错行。</span>
+    </div>
+    <div class="dd-top">
+      <label class="dd-lab" for="daysClass">班级</label>
+      <select id="daysClass" class="dd-select"></select>
+      <span class="dd-count" id="daysCount"></span>
+    </div>
+    <textarea id="daysRoster" class="pd-text dd-text" spellcheck="false"
+      placeholder="可留空。留空 = 该班全部学生按姓名顺序；粘贴名单 = 按名单顺序，一行一个姓名（可直接从 Excel 复制整列）"></textarea>
+    <div class="dd-preview" id="daysPreview"></div>
+    <div class="dd-note" id="daysNote"></div>
+    <div class="pd-foot">
+      <span class="dd-hint">粘贴到目标列的第一个单元格即可</span>
+      <span class="grow"></span>
+      <button type="button" class="cf-btn ghost" id="daysCloseBtn">关闭</button>
+      <button type="button" class="cf-btn" id="daysCopyBtn">复制天数</button>
     </div>
   </div>
 </div>
@@ -3390,8 +3455,10 @@ function removeFile(id) {
 /* 统计主流程 */
 function setActionEnabled(on) {  const a = document.getElementById('exportBtn');
   const b = document.getElementById('copyMdBtn');
+  const c = document.getElementById('copyDaysBtn');
   if (a) a.disabled = !on;
   if (b) b.disabled = !on;
+  if (c) c.disabled = !on;
 }
 
 function updateCopyLabel() {
@@ -4296,6 +4363,147 @@ async function copyMarkdown(onlyIndex) {
   toast('浏览器限制了自动复制，已弹出文本框，请按 Ctrl+C 复制', 'err');
 }
 
+/* 复制打卡天数（按班级、可按名单顺序） */
+let dayNameCollator = null;
+function compareStudentNames(a, b) {
+  if (!dayNameCollator) {
+    try {
+      dayNameCollator = new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'variant' });
+    } catch (e) {
+      dayNameCollator = null;
+    }
+  }
+  if (!dayNameCollator) return String(a).localeCompare(String(b), 'zh');
+  return dayNameCollator.compare(String(a), String(b));
+}
+
+/* 名单每一行取第一个单元格，容忍从 Excel 多列区域粘贴 */
+function rosterLines(raw) {
+  return String(raw || '')
+    .split(/\r?\n/)
+    .map(line => String(line).split('\t')[0].trim())
+    .filter(Boolean);
+}
+
+function collectDaysEntries() {
+  const sel = document.getElementById('daysClass');
+  const g = currentGroups[parseInt(sel.value, 10)];
+  if (!g) return null;
+
+  const byName = new Map();
+  const dup = new Set();
+  for (const s of g.result) {
+    const k = normalizeName(s.name);
+    if (byName.has(k)) dup.add(k);
+    else byName.set(k, s);
+  }
+
+  const roster = rosterLines(document.getElementById('daysRoster').value);
+  if (!roster.length) {
+    const rows = g.result.slice().sort((a, b) => compareStudentNames(a.name, b.name));
+    return {
+      group: g,
+      mode: 'name',
+      entries: rows.map(s => ({ label: s.name, days: s.totalDays, found: true })),
+      extra: 0,
+      dup: dup.size
+    };
+  }
+
+  const keys = new Set(roster.map(normalizeName));
+  return {
+    group: g,
+    mode: 'roster',
+    entries: roster.map(name => {
+      const s = byName.get(normalizeName(name));
+      return { label: name, days: s ? s.totalDays : null, found: !!s };
+    }),
+    extra: g.result.filter(s => !keys.has(normalizeName(s.name))).length,
+    dup: dup.size
+  };
+}
+
+function renderDaysPanel() {
+  const box = document.getElementById('daysPreview');
+  const note = document.getElementById('daysNote');
+  const count = document.getElementById('daysCount');
+  const data = collectDaysEntries();
+  if (!data) {
+    box.innerHTML = '<div class="dd-empty">暂无可复制的数据</div>';
+    note.textContent = '';
+    count.textContent = '';
+    return;
+  }
+
+  count.textContent = `共 ${data.group.result.length} 名学生`;
+  box.innerHTML = '<table><thead><tr><th>姓名</th><th>打卡天数</th></tr></thead><tbody>'
+    + data.entries.map(e =>
+      `<tr class="${e.found ? '' : 'miss'}"><td>${escapeHtml(e.label)}</td><td>${e.found ? e.days : '—'}</td></tr>`
+    ).join('')
+    + '</tbody></table>';
+
+  const miss = data.entries.filter(e => !e.found).length;
+  const bits = [];
+  bits.push(data.mode === 'name'
+    ? `未填名单：按姓名顺序输出全班 ${data.entries.length} 人`
+    : `名单 ${data.entries.length} 人 · 匹配 ${data.entries.length - miss} 人`);
+  if (miss) bits.push(`<b>${miss} 人不在本班统计中，复制后对应行留空</b>`);
+  if (data.extra) bits.push(`另有 ${data.extra} 人不在名单中，不会被复制`);
+  if (data.dup) bits.push(`本班有 ${data.dup} 个重复姓名，按第一行取天数`);
+  note.innerHTML = bits.join(' · ');
+}
+
+function openDaysDialog() {
+  const usable = (currentGroups || []).some(g => g.result && g.result.length);
+  if (!usable) { toast('暂无可复制的统计结果', 'err'); return; }
+
+  const sel = document.getElementById('daysClass');
+  sel.innerHTML = currentGroups.map((g, i) =>
+    (g.result && g.result.length)
+      ? `<option value="${i}">${escapeHtml(g.className || '未命名班级')}（${g.result.length} 人）</option>`
+      : ''
+  ).join('');
+
+  let pick = activeGroupIndex;
+  if (!currentGroups[pick] || !currentGroups[pick].result.length) {
+    pick = currentGroups.findIndex(g => g.result && g.result.length);
+  }
+  sel.value = String(Math.max(0, pick));
+  document.getElementById('daysRoster').value = '';
+  document.getElementById('daysDialog').hidden = false;
+  renderDaysPanel();
+  try { document.getElementById('daysRoster').focus(); } catch (e) {}
+}
+
+function closeDaysDialog() {
+  document.getElementById('daysDialog').hidden = true;
+}
+
+async function copyDaysColumn() {
+  const data = collectDaysEntries();
+  if (!data || !data.entries.length) { toast('没有可复制的天数', 'err'); return; }
+
+  const text = data.entries.map(e => (e.found ? String(e.days) : '')).join('\n');
+  const miss = data.entries.filter(e => !e.found).length;
+  const okMsg = data.mode === 'name'
+    ? `已复制「${data.group.className}」全班 ${data.entries.length} 人的打卡天数`
+    : `已按名单顺序复制 ${data.entries.length} 行打卡天数${miss ? `（${miss} 行留空）` : ''}`;
+
+  if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(okMsg);
+      return;
+    } catch (e) { }
+  }
+  if (copyByExecCommand(text)) {
+    toast(okMsg);
+    return;
+  }
+  showCopyFallback(text);
+  toast('浏览器限制了自动复制，已弹出文本框，请按 Ctrl+C 复制', 'err');
+}
+
 /* 本地数据暂存 */
 const STORE_DB = 'dakaStats';
 const STORE_TABLE = 'session';
@@ -4596,6 +4804,28 @@ exportBtn.addEventListener('click', () => {
   });
 });
 copyMdBtn.addEventListener('click', () => copyMarkdown());
+
+/* 复制天数面板 */
+const copyDaysBtn = document.getElementById('copyDaysBtn');
+const daysDialog = document.getElementById('daysDialog');
+const daysClassEl = document.getElementById('daysClass');
+const daysRosterEl = document.getElementById('daysRoster');
+if (copyDaysBtn) copyDaysBtn.addEventListener('click', openDaysDialog);
+document.getElementById('daysCloseBtn').addEventListener('click', closeDaysDialog);
+document.getElementById('daysCopyBtn').addEventListener('click', copyDaysColumn);
+daysDialog.querySelector('[data-dd="mask"]').addEventListener('click', closeDaysDialog);
+daysClassEl.addEventListener('change', renderDaysPanel);
+daysRosterEl.addEventListener('input', renderDaysPanel);
+document.addEventListener('keydown', e => {
+  if (daysDialog.hidden) return;
+  if (e.key === 'Escape') { e.stopPropagation(); closeDaysDialog(); }
+  else if (e.key === 'Tab') {
+    const list = Array.from(daysDialog.querySelectorAll('button, textarea, select'));
+    const i = list.indexOf(document.activeElement);
+    if (e.shiftKey) { if (i <= 0) { e.preventDefault(); list[list.length - 1].focus(); } }
+    else if (i >= list.length - 1) { e.preventDefault(); list[0].focus(); }
+  }
+}, true);
 
 /* 简报提示词编辑 */
 const promptDialog = document.getElementById('promptDialog');
