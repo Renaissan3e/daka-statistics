@@ -1669,7 +1669,7 @@
   <div class="confirm-panel dd-panel" role="dialog" aria-modal="true" aria-label="复制打卡天数">
     <div class="pd-head">
       <b>复制打卡天数</b>
-      <span class="pd-sub">按班级复制「总天数」一列。名单留空则按姓名（拼音）顺序；粘贴名单则严格按名单顺序，未匹配的姓名留空行，粘贴到 Excel 后不会挤错行。</span>
+      <span class="pd-sub">按班级复制「总天数」一列。名单留空则按姓名（拼音）顺序；粘贴名单则严格按名单顺序，未匹配的姓名直接跳过。</span>
     </div>
     <div class="dd-top">
       <label class="dd-lab" for="daysClass">班级</label>
@@ -4449,7 +4449,7 @@ function renderDaysPanel() {
   bits.push(data.mode === 'name'
     ? `未填名单：按姓名顺序输出全班 ${data.entries.length} 人`
     : `名单 ${data.entries.length} 人 · 匹配 ${data.entries.length - miss} 人`);
-  if (miss) bits.push(`<b>${miss} 人未匹配，已隐藏；复制时对应行留空</b>`);
+  if (miss) bits.push(`<b>${miss} 人未匹配，已跳过</b>`);
   if (data.extra) bits.push(`另有 ${data.extra} 人不在名单中，不会被复制`);
   if (data.dup) bits.push(`本班有 ${data.dup} 个重复姓名，按第一行取天数`);
   note.innerHTML = bits.join(' · ');
@@ -4483,13 +4483,14 @@ function closeDaysDialog() {
 
 async function copyDaysColumn() {
   const data = collectDaysEntries();
-  if (!data || !data.entries.length) { toast('没有可复制的天数', 'err'); return; }
+  const matched = data ? data.entries.filter(e => e.found) : [];
+  if (!matched.length) { toast('没有可复制的天数', 'err'); return; }
 
-  const text = data.entries.map(e => (e.found ? String(e.days) : '')).join('\n');
-  const miss = data.entries.filter(e => !e.found).length;
+  const text = matched.map(e => String(e.days)).join('\n');
+  const miss = data.entries.length - matched.length;
   const okMsg = data.mode === 'name'
-    ? `已复制「${data.group.className}」全班 ${data.entries.length} 人的打卡天数`
-    : `已按名单顺序复制 ${data.entries.length} 行打卡天数${miss ? `（${miss} 行留空）` : ''}`;
+    ? `已复制「${data.group.className}」全班 ${matched.length} 人的打卡天数`
+    : `已按名单顺序复制 ${matched.length} 行打卡天数${miss ? `（跳过 ${miss} 个未匹配姓名）` : ''}`;
 
   if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
     try {
