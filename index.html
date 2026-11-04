@@ -918,6 +918,9 @@
   }
   .exc-btn:hover { opacity: 1; background: #fee2e2; color: var(--bad-fg); transform: none; }
   .exc-btn:focus-visible { opacity: 1; outline: 2px solid var(--primary); outline-offset: 1px; }
+  /* 已排除行的恢复按钮：绿色 ↺，与常驻的 ⊘ 一眼区分 */
+  .exc-btn.restore { opacity: .9; background: #dcfce7; color: #15803d; }
+  .exc-btn.restore:hover { opacity: 1; background: #bbf7d0; color: #166534; }
   /* 排除名单（数据导入卡内，紧跟姓名列表；textarea 沿用 .name-list 的样式） */
   .exc-edit .exc-cls { width: auto; min-width: 112px; height: 30px; padding: 0 8px; font-size: 12px; }
   .exc-edit .exc-state { font-size: 12px; color: var(--muted); }
@@ -999,6 +1002,11 @@
   td.toned.sum { font-weight: 700; }
   td.sum, th.sum { border-left: 2px solid #d7dee8; }
   thead th.sum { border-left-color: rgba(255,255,255,.4); }
+  /* 已排除的学生：留在原位但整行变灰；统计、导出与 Markdown 里不含这一行 */
+  table.result tr.is-excluded td { background: #f8fafc; color: #9aa6b5; }
+  table.result tr.is-excluded td.name,
+  table.result tr.is-excluded td.name-right { background: #f1f5f9; color: #9aa6b5; }
+  table.result tr.is-excluded:hover td { background: #f1f5f9; }
 
   .empty {
     padding: 46px 20px;
@@ -1383,7 +1391,7 @@
 
     <div class="name-list exc-edit">
       <div class="field-label">
-        <span>排除名单（按班级，列在这里的学生不参与该班统计；名单会保存，导入新文件后依然有效）</span>
+        <span>排除名单（按班级，列在这里的学生不参与该班统计；表格里显示为灰色，点行右侧的 ↺ 可一键恢复；名单会保存，导入新文件后依然有效）</span>
         <select id="excClass" class="exc-cls" title="选择要设置排除名单的班级"></select>
         <span class="exc-state" id="excState"></span>
         <button class="ghost small" type="button" id="excClearBtn" title="清空当前所选班级的排除名单">清空本班</button>
@@ -2234,6 +2242,14 @@ function addExclusion(className, name) {
   setClassExclusions(className, names);
   return true;
 }
+function removeExclusion(className, name) {
+  const n = normalizeName(name);
+  if (!className || !n) return false;
+  const names = excludedNames(className);
+  if (!names.includes(n)) return false;
+  setClassExclusions(className, names.filter(x => x !== n));
+  return true;
+}
 
 /* 主题 */
 function applyTheme(cfg) {
@@ -2717,7 +2733,7 @@ function dateToolsHTML(group) {
     <span class="dt-sep">至</span>
     <select class="dt-to" title="结束日期：表格与统计到这一天为止；选「不限」表示一直统计到最后一个有任务的日期">${opts(to)}</select>
     <span class="dt-count ${filtered ? 'partial' : 'all'}" title="当前参与统计的日期数量；截取后总天数、平均分、达标率都会按这些日期重算">${label}</span>
-    ${excludedNames(cname).length ? `<span class="dt-count exc" title="已从本班统计、网页表格与导出中排除 ${excludedNames(cname).length} 名学生；可在「数据导入 → 排除名单」里修改">已排除 ${excludedNames(cname).length} 人</span>` : ''}
+    ${excludedNames(cname).length ? `<span class="dt-count exc" title="已从本班统计与导出中排除 ${excludedNames(cname).length} 名学生；表格里这些学生显示为灰色，点行右侧的 ↺ 可一键恢复">已排除 ${excludedNames(cname).length} 人</span>` : ''}
     <button class="ghost small dt-reset" type="button" title="恢复为该班级的全部日期">恢复全部</button>
     <span class="dt-hint">两侧都选「不限」即统计全部日期；只截取一侧时，另一侧不会跟着变。</span>
   </div>`;
@@ -2824,7 +2840,7 @@ function renderClassTabs(groups, cfg) {
       id="tab-${i}"
       tabindex="${i === activeGroupIndex ? 0 : -1}"
       aria-selected="${i === activeGroupIndex}" data-gi="${i}"
-      title="查看「${escapeHtml(g.className)}」的统计表：${s.students} 人，达标 ${s.ok} 人，达标率 ${s.rate}%${isDateFiltered(g.className) ? `（已截取 ${s.dates} 天）` : ''}">
+      title="查看「${escapeHtml(g.className)}」的统计表：${s.students} 人，达标 ${s.ok} 人，达标率 ${s.rate}%${g.excludedCount ? `（另有 ${g.excludedCount} 名已排除，显示为灰色）` : ''}${isDateFiltered(g.className) ? `（已截取 ${s.dates} 天）` : ''}">
       ${escapeHtml(g.className)}${cut}<span class="tab-meta">${s.students}人 · ${s.rate}%</span>
     </button>`;
   }).join('');
@@ -2862,6 +2878,15 @@ function initClassTabKeys() {
     const next = box.querySelectorAll('.tab-btn')[n];
     if (next) next.focus();
   });
+}
+
+/* 姓名旁的排除 / 恢复按钮 */
+function excBtnHTML(s) {
+  const name = escapeHtml(s.name);
+  if (s.excluded) {
+    return `<button class="exc-btn restore" type="button" data-name="${name}" title="恢复「${name}」参与本班统计" aria-label="恢复 ${name}">↺</button>`;
+  }
+  return `<button class="exc-btn" type="button" data-name="${name}" title="把「${name}」排除出本班统计" aria-label="排除 ${name}">⊘</button>`;
 }
 
 function buildTableHTML(rows, dates, dateTaskTypes, cfg, refRows) {
@@ -2902,8 +2927,10 @@ function buildTableHTML(rows, dates, dateTaskTypes, cfg, refRows) {
 
   const pal = paletteOf(cfg);
   for (const s of rows) {
-    html.push('<tr>');
-    html.push(`<td class="name" scope="row" title="${escapeHtml(s.name + (s.className ? '（' + s.className + '）' : ''))}">${escapeHtml(s.name)}<button class="exc-btn" type="button" data-name="${escapeHtml(s.name)}" title="把「${escapeHtml(s.name)}」排除出本班统计" aria-label="排除 ${escapeHtml(s.name)}">⊘</button></td>`);
+    const isExc = !!s.excluded;
+    const cell = (state, extra) => isExc ? { cls: 'num' + (extra || ''), style: '' } : cellOf(state, pal, extra);
+    html.push(`<tr${isExc ? ' class="is-excluded" title="已排除，不参与统计与导出；点右侧 ↺ 可恢复"' : ''}>`);
+    html.push(`<td class="name" scope="row" title="${escapeHtml(s.name + (s.className ? '（' + s.className + '）' : ''))}">${escapeHtml(s.name)}${excBtnHTML(s)}</td>`);
     for (const d of showDates) {
       const dk = dateKey(d);
       const types = dateTaskTypes[dk] || [];
@@ -2913,18 +2940,18 @@ function buildTableHTML(rows, dates, dateTaskTypes, cfg, refRows) {
         const sep = i === 0 ? ' gsep' : '';
         const tip = `${formatDate(d)} ${tt}`;
         if (v == null) {
-          const p = cellOf('miss', pal, sep);
+          const p = cell('miss', sep);
           html.push(`<td class="${p.cls}"${p.style} title="${tip} 未打卡">/</td>`);
         } else {
           const display = Number.isInteger(v) ? v : v.toFixed(1);
-          const p = cellOf(scoreState(v, cfg), pal, sep);
+          const p = cell(scoreState(v, cfg), sep);
           html.push(`<td class="${p.cls}"${p.style} title="${tip} ${display} 分">${display}</td>`);
         }
       }
     }
-    const tp = cellOf(totalDaysState(s.totalDays, cfg), pal, ' sum');
+    const tp = cell(totalDaysState(s.totalDays, cfg), ' sum');
     html.push(`<td class="${tp.cls}"${tp.style} title="累计打卡天数 / 最低 ${cfg.minDays} 天">${s.totalDays}</td>`);
-    const ap = cellOf(s.avg == null ? null : scoreState(s.avg, cfg), pal, ' sum');
+    const ap = cell(s.avg == null ? null : scoreState(s.avg, cfg), ' sum');
     html.push(`<td class="${ap.cls}"${ap.style} title="平均分">${s.avg == null ? '—' : s.avg.toFixed(1)}</td>`);
     if (cfg.showRightName) html.push(`<td class="name-right" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</td>`);
     html.push('</tr>');
@@ -2956,8 +2983,10 @@ function buildSummaryTableHTML(rows, dates, dateTaskTypes, cfg) {
   const pal = paletteOf(cfg);
   const dayCounts = taskDayCounts(dates, dateTaskTypes);
   for (const s of rows) {
-    html.push('<tr>');
-    html.push(`<td class="name" scope="row" title="${escapeHtml(s.name + (s.className ? '（' + s.className + '）' : ''))}">${escapeHtml(s.name)}<button class="exc-btn" type="button" data-name="${escapeHtml(s.name)}" title="把「${escapeHtml(s.name)}」排除出本班统计" aria-label="排除 ${escapeHtml(s.name)}">⊘</button></td>`);
+    const isExc = !!s.excluded;
+    const cell = (state, extra) => isExc ? { cls: 'num' + (extra || ''), style: '' } : cellOf(state, pal, extra);
+    html.push(`<tr${isExc ? ' class="is-excluded" title="已排除，不参与统计与导出；点右侧 ↺ 可恢复"' : ''}>`);
+    html.push(`<td class="name" scope="row" title="${escapeHtml(s.name + (s.className ? '（' + s.className + '）' : ''))}">${escapeHtml(s.name)}${excBtnHTML(s)}</td>`);
     for (const tt of types) {
       let pass = 0, submit = 0;
       for (const d of dates) {
@@ -2968,14 +2997,14 @@ function buildSummaryTableHTML(rows, dates, dateTaskTypes, cfg) {
       }
       const taskDays = dayCounts[tt] || 0;
       const st2 = summaryCellState(pass, taskDays, cfg);
-      const p = cellOf(st2, pal);
+      const p = cell(st2);
       const mark = st2 === 'pass' ? ' ✓' : (st2 === 'warn' ? ' !' : '');
       const tip = `${tt}：达标 ${pass} 次 / 提交 ${submit} 次（该任务共 ${taskDays} 天）；达标率 ≥${cfg.passRate}% 视为达标`;
       html.push(`<td class="${p.cls}"${p.style} title="${tip}">${pass}/${submit}${mark}</td>`);
     }
-    const tp = cellOf(totalDaysState(s.totalDays, cfg), pal, ' sum');
+    const tp = cell(totalDaysState(s.totalDays, cfg), ' sum');
     html.push(`<td class="${tp.cls}"${tp.style} title="累计打卡天数 / 最低 ${cfg.minDays} 天">${s.totalDays}</td>`);
-    const ap = cellOf(s.avg == null ? null : scoreState(s.avg, cfg), pal, ' sum');
+    const ap = cell(s.avg == null ? null : scoreState(s.avg, cfg), ' sum');
     html.push(`<td class="${ap.cls}"${ap.style} title="平均分">${s.avg == null ? '—' : s.avg.toFixed(1)}</td>`);
     if (cfg.showRightName) html.push(`<td class="name-right" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</td>`);
     html.push('</tr>');
@@ -3023,8 +3052,10 @@ function renderTable(groups, cfg) {
   const shown = (multi && !printAllGroups) ? [groups[activeGroupIndex]].filter(Boolean) : groups;
   const parts = [];
   shown.forEach(g => {
-    const rows = getViewRows(g.result);
+    const rows = getViewRows(g.allRows || g.result);
     if (!rows.length) return;
+    const incCount = rows.filter(s => !s.excluded).length;
+    const excCount = rows.length - incCount;
     const ownDates = rangedOwnDates(g);
     const cached = g._cache;
     const showDates = (cached && cached.visibleDates) || getVisibleDates(g.result, ownDates, g.dateTaskTypes, cfg);
@@ -3040,7 +3071,7 @@ function renderTable(groups, cfg) {
         `<div class="table-group" role="tabpanel" id="panel-${gi2}" aria-labelledby="tab-${gi2}">
           <div class="group-head">
             <span class="group-title">${escapeHtml(g.className)}</span>
-            <span class="group-meta">${rows.length} 名学生</span>
+            <span class="group-meta">${incCount} 名学生${excCount ? ` · 已排除 ${excCount} 人` : ''}</span>
             <button class="secondary group-copy" type="button" data-gi="${gi2}" title="只复制「${escapeHtml(g.className)}」这一班的统计结果为 Markdown，可单独粘贴给 AI 生成该班的反馈">复制本班</button>
           </div>
           ${tools}
@@ -3504,15 +3535,12 @@ function buildGroups(cfg) {
     const set = new Set(whitelist);
     students = students.filter(s => set.has(s.name));
   }
-  if (Object.keys(exclusions).length) {
-    const excByClass = new Map();
-    for (const c in exclusions) excByClass.set(c, new Set(exclusions[c]));
-    students = students.filter(s => {
-      const set = excByClass.get(s.className);
-      return !(set && set.has(normalizeName(s.name)));
-    });
-  }
   if (!students.length) return [];
+
+  /* 排除名单里的学生仍保留在数据里：统计、导出与 Markdown 都只用未排除的行，
+     网页表格则把他们标灰留在原位，方便一键恢复 */
+  const excByClass = new Map();
+  for (const c in exclusions) excByClass.set(c, new Set(exclusions[c]));
 
   const buckets = [];
   for (const c of classList) {
@@ -3529,9 +3557,14 @@ function buildGroups(cfg) {
   return buckets.map(b => {
     const list = cfg.mergeSame ? mergeStudents(b.students, cfg.mergeRule) : b.students;
     const dates = rangedOwnDates(b);
-    const result = computeStats(list, dates, b.dateTaskTypes, cfg);
-    sortResult(result, cfg);
-    return { className: b.className, result, dates: b.dates, dateTaskTypes: b.dateTaskTypes };
+    const allRows = computeStats(list, dates, b.dateTaskTypes, cfg);
+    const set = excByClass.get(b.className);
+    if (set) {
+      for (const s of allRows) if (set.has(normalizeName(s.name))) s.excluded = true;
+    }
+    sortResult(allRows, cfg);
+    const result = allRows.filter(s => !s.excluded);
+    return { className: b.className, result, allRows, excludedCount: allRows.length - result.length, dates: b.dates, dateTaskTypes: b.dateTaskTypes };
   });
 }
 
@@ -4996,10 +5029,17 @@ document.getElementById('tableWrap').addEventListener('click', e => {
   const cname = (host && host.dataset) ? host.dataset.cname : '';
   const name = (btn.dataset && btn.dataset.name) ? btn.dataset.name : '';
   if (!cname || !name) return;
+  if (btn.classList.contains('restore')) {
+    if (!removeExclusion(cname, name)) { toast(`「${name}」不在排除名单里`); return; }
+    syncExcEditor();
+    runStats();
+    toast(`已恢复「${name}」参与本班统计`);
+    return;
+  }
   if (!addExclusion(cname, name)) { toast(`「${name}」已经在排除名单里了`); return; }
   syncExcEditor();
   runStats();
-  toast(`已排除「${name}」（可在「数据导入 → 排除名单」里恢复）`);
+  toast(`已排除「${name}」，该行已变灰；点该行右侧的 ↺ 可随时恢复`);
 });
 
 document.getElementById('searchInput').addEventListener('input', debounce(e => {
