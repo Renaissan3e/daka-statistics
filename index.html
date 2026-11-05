@@ -1201,6 +1201,8 @@
   .dd-preview th { position: sticky; top: 0; background: #f1f5f9; font-weight: 600; }
   .dd-preview th:last-child, .dd-preview td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
   .dd-preview tr:last-child td { border-bottom: none; }
+  .dd-preview tr.miss td { color: var(--muted); }
+  .dd-preview td.dd-miss { color: var(--state-warn-fg); }
   .dd-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; }
   .dd-note { font-size: 12px; color: var(--muted); min-height: 18px; line-height: 1.6; }
   .dd-note b { color: var(--state-warn-fg); font-weight: 600; }
@@ -1677,7 +1679,7 @@
   <div class="confirm-panel dd-panel" role="dialog" aria-modal="true" aria-label="复制打卡天数">
     <div class="pd-head">
       <b>复制打卡天数</b>
-      <span class="pd-sub">按班级复制「总天数」一列。名单留空则按姓名（拼音）顺序；粘贴名单则严格按名单顺序，未匹配的姓名直接跳过。名单会按班级记住，下次打开自动恢复。</span>
+      <span class="pd-sub">按班级复制「总天数」一列。名单留空则按姓名（拼音）顺序；粘贴名单则严格按名单顺序，未匹配的姓名留一个空格占位，粘贴后行不会错位。名单会按班级记住，下次打开自动恢复。</span>
     </div>
     <div class="dd-top">
       <label class="dd-lab" for="daysClass">班级</label>
@@ -4516,12 +4518,14 @@ function renderDaysPanel() {
 
   count.textContent = `共 ${data.group.result.length} 名学生`;
   const miss = data.entries.filter(e => !e.found).length;
-  const shown = data.entries.filter(e => e.found);
-  if (!shown.length) {
-    box.innerHTML = '<div class="dd-empty">名单里的姓名都不在本班统计中</div>';
+  if (!data.entries.length) {
+    box.innerHTML = '<div class="dd-empty">暂无可复制的数据</div>';
   } else {
     box.innerHTML = '<table><thead><tr><th>姓名</th><th>打卡天数</th></tr></thead><tbody>'
-      + shown.map(e => `<tr><td>${escapeHtml(e.label)}</td><td>${e.days}</td></tr>`).join('')
+      + data.entries.map(e => e.found
+        ? `<tr><td>${escapeHtml(e.label)}</td><td>${e.days}</td></tr>`
+        : `<tr class="miss"><td>${escapeHtml(e.label)}</td><td class="dd-miss">未匹配，留空格</td></tr>`
+      ).join('')
       + '</tbody></table>';
   }
 
@@ -4529,7 +4533,7 @@ function renderDaysPanel() {
   bits.push(data.mode === 'name'
     ? `未填名单：按姓名顺序输出全班 ${data.entries.length} 人`
     : `名单 ${data.entries.length} 人 · 匹配 ${data.entries.length - miss} 人`);
-  if (miss) bits.push(`<b>${miss} 人未匹配，已跳过</b>`);
+  if (miss) bits.push(`<b>${miss} 人未匹配，复制时留空格占位</b>`);
   if (data.extra) bits.push(`另有 ${data.extra} 人不在名单中，不会被复制`);
   if (data.dup) bits.push(`本班有 ${data.dup} 个重复姓名，按第一行取天数`);
   note.innerHTML = bits.join(' · ');
@@ -4567,11 +4571,11 @@ async function copyDaysColumn() {
   const matched = data ? data.entries.filter(e => e.found) : [];
   if (!matched.length) { toast('没有可复制的天数', 'err'); return; }
 
-  const text = matched.map(e => String(e.days)).join('\n');
+  const text = data.entries.map(e => e.found ? String(e.days) : ' ').join('\n');
   const miss = data.entries.length - matched.length;
   const okMsg = data.mode === 'name'
     ? `已复制「${data.group.className}」全班 ${matched.length} 人的打卡天数`
-    : `已按名单顺序复制 ${matched.length} 行打卡天数${miss ? `（跳过 ${miss} 个未匹配姓名）` : ''}`;
+    : `已按名单顺序复制 ${data.entries.length} 行打卡天数${miss ? `（${miss} 个未匹配姓名留空格占位）` : ''}`;
 
   if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
     try {
