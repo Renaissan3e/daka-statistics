@@ -1201,6 +1201,8 @@
   .dd-preview th { position: sticky; top: 0; background: #f1f5f9; font-weight: 600; }
   .dd-preview th:last-child, .dd-preview td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
   .dd-preview tr:last-child td { border-bottom: none; }
+  .dd-preview tr.miss td { color: var(--muted); }
+  .dd-preview td.dd-miss { color: var(--state-warn-fg); }
   .dd-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; }
   .dd-note { font-size: 12px; color: var(--muted); min-height: 18px; line-height: 1.6; }
   .dd-note b { color: var(--state-warn-fg); font-weight: 600; }
@@ -1677,7 +1679,7 @@
   <div class="confirm-panel dd-panel" role="dialog" aria-modal="true" aria-label="复制打卡天数">
     <div class="pd-head">
       <b>复制打卡天数</b>
-      <span class="pd-sub">按班级复制「总天数」一列。名单留空则按姓名（拼音）顺序；粘贴名单则严格按名单顺序，未匹配的姓名直接跳过。</span>
+      <span class="pd-sub">按班级复制「总天数」一列。名单留空则按姓名（拼音）顺序；粘贴名单则严格按名单顺序，未匹配的姓名留一个空格占位，粘贴后行不会错位。名单会按班级记住，下次打开自动恢复。</span>
     </div>
     <div class="dd-top">
       <label class="dd-lab" for="daysClass">班级</label>
@@ -1685,7 +1687,7 @@
       <span class="dd-count" id="daysCount"></span>
     </div>
     <textarea id="daysRoster" class="pd-text dd-text" spellcheck="false"
-      placeholder="可留空。留空 = 该班全部学生按姓名顺序；粘贴名单 = 按名单顺序，一行一个姓名（可直接从 Excel 复制整列）"></textarea>
+      placeholder="可留空。留空 = 该班全部学生按姓名顺序；粘贴名单 = 按名单顺序，一行一个姓名（可直接从 Excel 复制整列）。本班名单会自动记住。"></textarea>
     <div class="dd-preview" id="daysPreview"></div>
     <div class="dd-note" id="daysNote"></div>
     <div class="pd-foot">
@@ -2225,6 +2227,37 @@ function saveExclusions() {
     else localStorage.removeItem(EXC_KEY);
   } catch (e) {}
 }
+/* 复制天数的名单持久化（按班级分别记住，下次打开自动恢复）
+   只影响「复制天数」的输出顺序，不改变统计结果。 */
+const ROSTER_KEY = 'dakaDaysRosters';
+let dayRosters = {};
+function loadDayRosters() {
+  try {
+    const o = JSON.parse(localStorage.getItem(ROSTER_KEY) || 'null');
+    if (!o || typeof o !== 'object') return;
+    for (const k in o) {
+      if (typeof o[k] === 'string' && o[k].trim()) dayRosters[k] = o[k];
+    }
+  } catch (e) {}
+}
+function saveDayRosters() {
+  try {
+    const o = {};
+    for (const k in dayRosters) {
+      if (dayRosters[k] && dayRosters[k].trim()) o[k] = dayRosters[k];
+    }
+    if (Object.keys(o).length) localStorage.setItem(ROSTER_KEY, JSON.stringify(o));
+    else localStorage.removeItem(ROSTER_KEY);
+  } catch (e) {}
+}
+function setDayRoster(className, text) {
+  const v = String(text == null ? '' : text);
+  if (v.trim()) dayRosters[className] = v;
+  else delete dayRosters[className];
+  saveDayRosters();
+}
+function dayRosterFor(className) { return dayRosters[className] || ''; }
+
 function excludedNames(className) { return exclusions[className] || []; }
 function excludedSet(className) { return new Set(exclusions[className] || []); }
 function setClassExclusions(className, list) {
@@ -4417,6 +4450,22 @@ function rosterLines(raw) {
     .filter(Boolean);
 }
 
+/* 记住名单属于哪个班：切换班级前把当前内容存回原班级，再载入新班级的名单 */
+let daysRosterClass = '';
+function daysSelectedGroup() {
+  const sel = document.getElementById('daysClass');
+  const g = currentGroups[parseInt(sel.value, 10)];
+  return g || null;
+}
+function bindDaysRosterClass() {
+  const g = daysSelectedGroup();
+  const cls = g ? (g.className || '') : '';
+  const el = document.getElementById('daysRoster');
+  if (daysRosterClass && daysRosterClass !== cls) setDayRoster(daysRosterClass, el.value);
+  daysRosterClass = cls;
+  el.value = cls ? dayRosterFor(cls) : '';
+}
+
 function collectDaysEntries() {
   const sel = document.getElementById('daysClass');
   const g = currentGroups[parseInt(sel.value, 10)];
@@ -4469,12 +4518,14 @@ function renderDaysPanel() {
 
   count.textContent = `共 ${data.group.result.length} 名学生`;
   const miss = data.entries.filter(e => !e.found).length;
-  const shown = data.entries.filter(e => e.found);
-  if (!shown.length) {
-    box.innerHTML = '<div class="dd-empty">名单里的姓名都不在本班统计中</div>';
+  if (!data.entries.length) {
+    box.innerHTML = '<div class="dd-empty">暂无可复制的数据</div>';
   } else {
     box.innerHTML = '<table><thead><tr><th>姓名</th><th>打卡天数</th></tr></thead><tbody>'
-      + shown.map(e => `<tr><td>${escapeHtml(e.label)}</td><td>${e.days}</td></tr>`).join('')
+      + data.entries.map(e => e.found
+        ? `<tr><td>${escapeHtml(e.label)}</td><td>${e.days}</td></tr>`
+        : `<tr class="miss"><td>${escapeHtml(e.label)}</td><td class="dd-miss">未匹配，留空格</td></tr>`
+      ).join('')
       + '</tbody></table>';
   }
 
@@ -4482,7 +4533,7 @@ function renderDaysPanel() {
   bits.push(data.mode === 'name'
     ? `未填名单：按姓名顺序输出全班 ${data.entries.length} 人`
     : `名单 ${data.entries.length} 人 · 匹配 ${data.entries.length - miss} 人`);
-  if (miss) bits.push(`<b>${miss} 人未匹配，已跳过</b>`);
+  if (miss) bits.push(`<b>${miss} 人未匹配，复制时留空格占位</b>`);
   if (data.extra) bits.push(`另有 ${data.extra} 人不在名单中，不会被复制`);
   if (data.dup) bits.push(`本班有 ${data.dup} 个重复姓名，按第一行取天数`);
   note.innerHTML = bits.join(' · ');
@@ -4504,7 +4555,8 @@ function openDaysDialog() {
     pick = currentGroups.findIndex(g => g.result && g.result.length);
   }
   sel.value = String(Math.max(0, pick));
-  document.getElementById('daysRoster').value = '';
+  daysRosterClass = '';
+  bindDaysRosterClass();
   document.getElementById('daysDialog').hidden = false;
   renderDaysPanel();
   try { document.getElementById('daysRoster').focus(); } catch (e) {}
@@ -4519,11 +4571,11 @@ async function copyDaysColumn() {
   const matched = data ? data.entries.filter(e => e.found) : [];
   if (!matched.length) { toast('没有可复制的天数', 'err'); return; }
 
-  const text = matched.map(e => String(e.days)).join('\n');
+  const text = data.entries.map(e => e.found ? String(e.days) : ' ').join('\n');
   const miss = data.entries.length - matched.length;
   const okMsg = data.mode === 'name'
     ? `已复制「${data.group.className}」全班 ${matched.length} 人的打卡天数`
-    : `已按名单顺序复制 ${matched.length} 行打卡天数${miss ? `（跳过 ${miss} 个未匹配姓名）` : ''}`;
+    : `已按名单顺序复制 ${data.entries.length} 行打卡天数${miss ? `（${miss} 个未匹配姓名留空格占位）` : ''}`;
 
   if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
     try {
@@ -4850,8 +4902,11 @@ if (copyDaysBtn) copyDaysBtn.addEventListener('click', openDaysDialog);
 document.getElementById('daysCloseBtn').addEventListener('click', closeDaysDialog);
 document.getElementById('daysCopyBtn').addEventListener('click', copyDaysColumn);
 daysDialog.querySelector('[data-dd="mask"]').addEventListener('click', closeDaysDialog);
-daysClassEl.addEventListener('change', renderDaysPanel);
-daysRosterEl.addEventListener('input', renderDaysPanel);
+daysClassEl.addEventListener('change', () => { bindDaysRosterClass(); renderDaysPanel(); });
+daysRosterEl.addEventListener('input', () => {
+  if (daysRosterClass) setDayRoster(daysRosterClass, daysRosterEl.value);
+  renderDaysPanel();
+});
 document.addEventListener('keydown', e => {
   if (daysDialog.hidden) return;
   if (e.key === 'Escape') { e.stopPropagation(); closeDaysDialog(); }
@@ -5332,6 +5387,7 @@ if (!loadCfg()) applyCfgMap(DEFAULTS);
 renderSortRows();
 loadDateRanges();
 loadExclusions();
+loadDayRosters();
 applyTheme(getConfig());
 renderInfo(getConfig());
 syncLinkages();
