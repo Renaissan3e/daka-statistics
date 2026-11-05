@@ -1677,7 +1677,7 @@
   <div class="confirm-panel dd-panel" role="dialog" aria-modal="true" aria-label="复制打卡天数">
     <div class="pd-head">
       <b>复制打卡天数</b>
-      <span class="pd-sub">按班级复制「总天数」一列。名单留空则按姓名（拼音）顺序；粘贴名单则严格按名单顺序，未匹配的姓名直接跳过。</span>
+      <span class="pd-sub">按班级复制「总天数」一列。名单留空则按姓名（拼音）顺序；粘贴名单则严格按名单顺序，未匹配的姓名直接跳过。名单会按班级记住，下次打开自动恢复。</span>
     </div>
     <div class="dd-top">
       <label class="dd-lab" for="daysClass">班级</label>
@@ -1685,7 +1685,7 @@
       <span class="dd-count" id="daysCount"></span>
     </div>
     <textarea id="daysRoster" class="pd-text dd-text" spellcheck="false"
-      placeholder="可留空。留空 = 该班全部学生按姓名顺序；粘贴名单 = 按名单顺序，一行一个姓名（可直接从 Excel 复制整列）"></textarea>
+      placeholder="可留空。留空 = 该班全部学生按姓名顺序；粘贴名单 = 按名单顺序，一行一个姓名（可直接从 Excel 复制整列）。本班名单会自动记住。"></textarea>
     <div class="dd-preview" id="daysPreview"></div>
     <div class="dd-note" id="daysNote"></div>
     <div class="pd-foot">
@@ -2225,6 +2225,37 @@ function saveExclusions() {
     else localStorage.removeItem(EXC_KEY);
   } catch (e) {}
 }
+/* 复制天数的名单持久化（按班级分别记住，下次打开自动恢复）
+   只影响「复制天数」的输出顺序，不改变统计结果。 */
+const ROSTER_KEY = 'dakaDaysRosters';
+let dayRosters = {};
+function loadDayRosters() {
+  try {
+    const o = JSON.parse(localStorage.getItem(ROSTER_KEY) || 'null');
+    if (!o || typeof o !== 'object') return;
+    for (const k in o) {
+      if (typeof o[k] === 'string' && o[k].trim()) dayRosters[k] = o[k];
+    }
+  } catch (e) {}
+}
+function saveDayRosters() {
+  try {
+    const o = {};
+    for (const k in dayRosters) {
+      if (dayRosters[k] && dayRosters[k].trim()) o[k] = dayRosters[k];
+    }
+    if (Object.keys(o).length) localStorage.setItem(ROSTER_KEY, JSON.stringify(o));
+    else localStorage.removeItem(ROSTER_KEY);
+  } catch (e) {}
+}
+function setDayRoster(className, text) {
+  const v = String(text == null ? '' : text);
+  if (v.trim()) dayRosters[className] = v;
+  else delete dayRosters[className];
+  saveDayRosters();
+}
+function dayRosterFor(className) { return dayRosters[className] || ''; }
+
 function excludedNames(className) { return exclusions[className] || []; }
 function excludedSet(className) { return new Set(exclusions[className] || []); }
 function setClassExclusions(className, list) {
@@ -4417,6 +4448,22 @@ function rosterLines(raw) {
     .filter(Boolean);
 }
 
+/* 记住名单属于哪个班：切换班级前把当前内容存回原班级，再载入新班级的名单 */
+let daysRosterClass = '';
+function daysSelectedGroup() {
+  const sel = document.getElementById('daysClass');
+  const g = currentGroups[parseInt(sel.value, 10)];
+  return g || null;
+}
+function bindDaysRosterClass() {
+  const g = daysSelectedGroup();
+  const cls = g ? (g.className || '') : '';
+  const el = document.getElementById('daysRoster');
+  if (daysRosterClass && daysRosterClass !== cls) setDayRoster(daysRosterClass, el.value);
+  daysRosterClass = cls;
+  el.value = cls ? dayRosterFor(cls) : '';
+}
+
 function collectDaysEntries() {
   const sel = document.getElementById('daysClass');
   const g = currentGroups[parseInt(sel.value, 10)];
@@ -4504,7 +4551,8 @@ function openDaysDialog() {
     pick = currentGroups.findIndex(g => g.result && g.result.length);
   }
   sel.value = String(Math.max(0, pick));
-  document.getElementById('daysRoster').value = '';
+  daysRosterClass = '';
+  bindDaysRosterClass();
   document.getElementById('daysDialog').hidden = false;
   renderDaysPanel();
   try { document.getElementById('daysRoster').focus(); } catch (e) {}
@@ -4850,8 +4898,11 @@ if (copyDaysBtn) copyDaysBtn.addEventListener('click', openDaysDialog);
 document.getElementById('daysCloseBtn').addEventListener('click', closeDaysDialog);
 document.getElementById('daysCopyBtn').addEventListener('click', copyDaysColumn);
 daysDialog.querySelector('[data-dd="mask"]').addEventListener('click', closeDaysDialog);
-daysClassEl.addEventListener('change', renderDaysPanel);
-daysRosterEl.addEventListener('input', renderDaysPanel);
+daysClassEl.addEventListener('change', () => { bindDaysRosterClass(); renderDaysPanel(); });
+daysRosterEl.addEventListener('input', () => {
+  if (daysRosterClass) setDayRoster(daysRosterClass, daysRosterEl.value);
+  renderDaysPanel();
+});
 document.addEventListener('keydown', e => {
   if (daysDialog.hidden) return;
   if (e.key === 'Escape') { e.stopPropagation(); closeDaysDialog(); }
@@ -5332,6 +5383,7 @@ if (!loadCfg()) applyCfgMap(DEFAULTS);
 renderSortRows();
 loadDateRanges();
 loadExclusions();
+loadDayRosters();
 applyTheme(getConfig());
 renderInfo(getConfig());
 syncLinkages();
