@@ -1479,8 +1479,13 @@
           <div class="adv-sec">
             <div class="adv-sub" data-tip="只影响「复制 Markdown」时给出的名单与写作提示，不改变表格里的任何数字。">名单筛选</div>
             <div class="setting-row">
-              <label for="highAvg" data-tip="平均分 ≥ 该值的学生列入「高质量打卡」名单，用于复制 Markdown 的名单与写作提示；不影响表格中的统计结果。">高质量线</label>
+              <label for="highAvg" data-tip="平均分 ≥ 该值的学生列入「高质量打卡」名单，用于复制 Markdown 的名单与写作提示；不影响表格中的统计结果。勾选下方「需打卡天数达标」后，还要求累计打卡 ≥ 最低打卡天数。">高质量线</label>
               <input type="number" id="highAvg" value="90" min="0" max="100">
+            </div>
+            <div class="setting-row">
+              <label class="check" data-tip="勾选后，只有统计周期内累计打卡 ≥「最低打卡天数」的学生才列入「高质量打卡」名单，避免打卡天数太少但平均分偏高。只影响复制 Markdown 的名单与写作提示。">
+                <input type="checkbox" id="highNeedDays"> 需打卡天数达标
+              </label>
             </div>
           </div>
         </div>
@@ -1842,6 +1847,7 @@ const DEFAULTS = {
   minDays: 5,
   avgMode: 'submit',
   highAvg: 90,
+  highNeedDays: false,
   passRate: 60,
   tableMode: 'daily',
   mergeSame: true,
@@ -2054,6 +2060,7 @@ function getConfig() {
     minDays: readNum('minDays', 0, 365, DEFAULTS.minDays),
     avgMode: readSel('avgMode', ['all', 'submit', 'pass'], DEFAULTS.avgMode),
     highAvg: readNum('highAvg', 0, 100, DEFAULTS.highAvg),
+    highNeedDays: document.getElementById('highNeedDays').checked,
     passRate: readNum('passRate', 0, 100, DEFAULTS.passRate),
     tableMode: readSel('tableMode', ['daily', 'summary'], DEFAULTS.tableMode),
     mergeSame: document.getElementById('mergeSame').checked,
@@ -2591,8 +2598,14 @@ function ruleItems(cfg) {
     `达标标准：已提交且 ≥${cfg.passScore} 分为达标；已提交但 <${cfg.passScore} 分为未达标；未打卡记为「/」。`,
     `达标天数：统计周期内累计打卡 ≥${cfg.minDays} 天为达标，不足 ${cfg.minDays} 天为未达标。`,
     `平均分口径：${avgModeOf(cfg).rule}。`,
-    `高质量线：平均分 ≥${cfg.highAvg} 分列入「高质量打卡」名单。`
+    `高质量线：平均分 ≥${cfg.highAvg} 分${cfg.highNeedDays ? `且累计打卡 ≥${cfg.minDays} 天` : ''}列入「高质量打卡」名单。`
   ];
+}
+
+/* 高质量打卡名单：可要求累计打卡天数同时达标，避免天数过少但平均分偏高 */
+function highQualityOf(rows, cfg) {
+  return rows.filter(x => x.avg != null && x.avg >= cfg.highAvg
+    && (!cfg.highNeedDays || x.totalDays >= cfg.minDays));
 }
 /* 着色状态名称与说明 */
 function colorStateTexts(cfg, summary) {
@@ -2664,7 +2677,7 @@ function renderInfo(cfg) {
   const box = document.getElementById('rulesText');
   if (box) {
     box.innerHTML = '<ul>' + items.map(t => `<li>${escapeHtml(t)}</li>`).join('') + '</ul>' +
-      '<div class="rules-warn">以上规则同时适用于页面表格、导出的 Excel 与复制的 Markdown；其中「高质量线」只用于复制的 Markdown。导出的 Excel 会在表格顶部写明每种颜色代表什么，可直接发给家长阅读。</div>';
+      '<div class="rules-warn">以上规则同时适用于页面表格、导出的 Excel 与复制的 Markdown；其中「名单筛选」只用于复制的 Markdown。导出的 Excel 会在表格顶部写明每种颜色代表什么，可直接发给家长阅读。</div>';
   }
   const brief = document.getElementById('rulesBrief');
   if (brief) brief.textContent = ruleBrief(cfg);
@@ -4161,11 +4174,14 @@ function buildMarkdown(onlyIndex) {
       L.push('');
     }
 
-    const hi = b.rows.filter(x => x.avg != null && x.avg >= cfg.highAvg).sort((a2, b2) => b2.avg - a2.avg);
+    const hi = highQualityOf(b.rows, cfg).sort((a2, b2) => b2.avg - a2.avg);
     const full = b.rows.filter(x => x.totalDays >= s.dates && s.dates > 0);
+    const hiCond = cfg.highNeedDays
+      ? `平均分 ≥ ${cfg.highAvg} 分且打卡 ≥ ${cfg.minDays} 天`
+      : `平均分 ≥ ${cfg.highAvg} 分`;
     L.push('### 名单速览');
     L.push('');
-    L.push(`- **平均分 ≥ ${cfg.highAvg} 分**（${hi.length} 人）：${hi.length ? hi.map(x => `${x.name}（${x.avg.toFixed(1)}）`).join('、') : '无'}`);
+    L.push(`- **${hiCond}**（${hi.length} 人）：${hi.length ? hi.map(x => `${x.name}（${x.avg.toFixed(1)}）`).join('、') : '无'}`);
     L.push(`- **全勤**（打卡天数 = ${s.dates} 天，${full.length} 人）：${full.length ? full.map(x => x.name).join('、') : '无'}`);
     L.push('');
 
@@ -4230,7 +4246,7 @@ function buildMarkdown(onlyIndex) {
     const showDatesW = getVisibleDates(b.rows, ownDatesW, b.dateTaskTypes, cfg);
     const s = statsOf(b.rows, showDatesW, cfg);
     const types = [...new Set(showDatesW.flatMap(d => b.dateTaskTypes[dateKey(d)] || []))];
-    const hi = b.rows.filter(x => x.avg != null && x.avg >= cfg.highAvg).sort((a2, b2) => b2.avg - a2.avg);
+    const hi = highQualityOf(b.rows, cfg).sort((a2, b2) => b2.avg - a2.avg);
     const full = b.rows.filter(x => x.totalDays >= s.dates && s.dates > 0);
     const promptCtx = {
       '班级': b.className || '',
