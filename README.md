@@ -2,7 +2,9 @@
 
 给英语老师用的**本地打卡成绩统计网页**：把 ClassIn 导出的打卡成绩 CSV 拖进浏览器，自动按班级算出达标情况，一键导出 Excel 或复制 Markdown 交给 AI 写班级简报。
 
-**在线使用**：https://daka-statistics.netlify.app
+**在线使用**：https://renaissan3e.github.io/daka-statistics/
+
+> 旧地址 https://daka-statistics.netlify.app 已停用，内容不再更新。新地址与旧地址是不同的浏览器源，旧地址里保存的设置、名单和导入数据不会自动迁移：设置可以通过「导出设置 / 导入设置」带走，CSV 需要重新导入。
 
 ## 为什么要做这个
 
@@ -59,7 +61,7 @@ ClassIn 的打卡成绩导出后是一张整表 CSV，一个班一个文件。�
 - 设置存在 `localStorage`，导入的数据存在 IndexedDB（数据库 `dakaStats` → `session` → `current`）
 - 页面代码里 `fetch` / `XMLHttpRequest` / `sendBeacon` / `WebSocket` / `EventSource` / `<form>` 全部 **0 处**，也没有外部脚本、外链样式和外链——**没有上传数据的能力**
 - 服务器上的 `index.html` 永远是个不含数据的空壳：别人打开这个网址，看不到你的任何班级数据
-- 响应头带 `X-Robots-Tag: noindex, nofollow` 与 `Referrer-Policy: no-referrer`，不会被搜索引擎收录
+- 页面内声明 `<meta name="robots" content="noindex, nofollow">` 与 `<meta name="referrer" content="no-referrer">`，不会被搜索引擎收录
 - 取消勾选「自动暂存」，或点「丢弃」，本机数据即被清除
 
 ## 技术说明
@@ -67,7 +69,7 @@ ClassIn 的打卡成绩导出后是一张整表 CSV，一个班一个文件。�
 - **单文件网页**：全部代码与依赖都在一个 `index.html` 里（约 5074 行 / 1.1 MB），无构建步骤、无 CDN；下载下来双击也能用
 - 内嵌第三方库：ExcelJS、JSZip、buffer、safe-buffer
 - Excel 导出由 ExcelJS 生成真正的 `.xlsx`，不是 HTML 表格改名成 `.xls`
-- 托管在 Netlify，`netlify.toml` 中 `publish = "."`，仓库根目录就是发布目录
+- 托管在 GitHub Pages（`main` 分支根目录），无构建步骤、无 CDN
 
 ## 仓库结构
 
@@ -75,7 +77,7 @@ ClassIn 的打卡成绩导出后是一张整表 CSV，一个班一个文件。�
 |---|---|
 | `index.html` | 网页本体，单文件自包含（业务代码 + 内嵌第三方库） |
 | `AGENTS.md` | 项目规则：代码结构、修改原则、发布流程、已知易错点 |
-| `netlify.toml` | 托管配置：发布目录与安全响应头 |
+| `netlify.toml` | 旧托管配置（已冻结部署：`ignore = "exit 0"`） |
 | `.gitattributes` | 统一 LF 行尾 |
 | `.gitignore` | 忽略系统与编辑器临时文件 |
 
@@ -83,9 +85,11 @@ ClassIn 的打卡成绩导出后是一张整表 CSV，一个班一个文件。�
 
 ## 发布流程
 
-`main` 是生产分支，Netlify 关联该分支，**合并进 `main` 就自动部署**到 https://daka-statistics.netlify.app ，不需要手动上传文件。
+`main` 是生产分支，GitHub Pages 关联该分支根目录，**合并进 `main` 就自动构建发布**到 https://renaissan3e.github.io/daka-statistics/ ，不需要手动上传文件。
 
-日常改动流程与必须遵守的检查项见 [`AGENTS.md`](AGENTS.md)：从 `main` 开功能分支 → 提交推送 → 建 PR（Netlify 会为 PR 生成 Deploy Preview）→ 批准后合并 → 等部署完成再验证线上。
+日常改动流程与必须遵守的检查项见 [`AGENTS.md`](AGENTS.md)：从 `main` 开功能分支 → 提交推送 → 建 PR → 批准后合并 → 等 GitHub Pages 构建完成再验证线上。
+
+GitHub Pages 不会为 PR 生成预览网址；需要看效果时，在本地打开 `index.html` 或用本地静态服务器。旧 Netlify 站点已停用（`netlify.toml` 里 `ignore = "exit 0"` 会跳过所有构建），可在 Netlify 后台删除。
 
 ## 第三方许可
 
