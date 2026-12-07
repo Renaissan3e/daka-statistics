@@ -4,7 +4,8 @@
 
 供英语教师使用的**本地数据处理网页**，由 Netlify 托管。主要功能：CSV 导入、班级筛选、成绩统计、日期筛选、Excel 导出、Markdown 复制。
 
-- 远程 `origin`：https://github.com/Renaissan3e/daka-statistics（**私有**，内含学生成绩数据；不得改成公开，也不得把数据拷到别处）
+- 远程 `origin`：https://github.com/Renaissan3e/daka-statistics（**公开**仓库，仓库内不含任何学生数据；仍不得把真实学生数据提交到仓库，也不得把数据拷到别处）
+- 仓库公开只影响代码可见性，不影响页面里的数据：学生数据始终只留在使用者自己的浏览器里。
 - 生产分支 `main`，正式网址 https://daka-statistics.netlify.app
 - Netlify 关联本仓库 `main`，**合并即自动部署**，无需手动上传；`netlify.toml` 无构建步骤，发布目录为仓库根目录 `.`
 - 因此，**合并进 `main` 就等于发布上线**。
