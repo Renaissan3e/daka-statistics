@@ -2,58 +2,49 @@
 
 ## 1. 项目与仓库
 
-供英语教师使用的**本地数据处理网页**，由 Netlify 托管。主要功能：CSV 导入、班级筛选、成绩统计、日期筛选、Excel 导出、Markdown 复制。
+供英语教师使用的**本地数据处理网页**，由 GitHub Pages 托管。主要功能：CSV 导入、班级筛选、成绩统计、日期筛选、Excel 导出、Markdown 复制。
 
 - 远程 `origin`：https://github.com/Renaissan3e/daka-statistics（**公开**仓库，仓库内不含任何学生数据；仍不得把真实学生数据提交到仓库，也不得把数据拷到别处）
 - 仓库公开只影响代码可见性，不影响页面里的数据：学生数据始终只留在使用者自己的浏览器里。
-- 生产分支 `main`，正式网址 https://daka-statistics.netlify.app
-- Netlify 关联本仓库 `main`，**合并即自动部署**，无需手动上传；`netlify.toml` 无构建步骤，发布目录为仓库根目录 `.`
+- 生产分支 `main`，正式网址 https://renaissan3e.github.io/daka-statistics/
+- GitHub Pages 关联本仓库 `main` 分支根目录，**合并即自动构建发布**，无构建步骤。
 - 因此，**合并进 `main` 就等于发布上线**。
+- 旧 Netlify 站点 https://daka-statistics.netlify.app 已停用：`netlify.toml` 里的 `ignore = "exit 0"` 会让 Netlify 跳过所有构建，页面停留在 2026-12 的版本，不要再把它当正式站。
 
 **页面本身不含任何数据。** 学生数据只在使用者自己的浏览器里：`localStorage` 存设置，IndexedDB 数据库 `dakaStats` → `session` → `current` 存导入数据。页面代码中没有 `fetch` / `XMLHttpRequest` / `sendBeacon` / WebSocket，也没有表单提交，**没有上传数据的能力**；服务器上的 `index.html` 永远是个空壳。
 
-## 2. 部署平台设置（两个互不相干的可见性开关）
+## 2. 部署平台（GitHub Pages）
 
-### 2.1 正式站必须保持 public
+### 2.1 正式站配置
 
-Netlify 自 2026-07-28 起，新建团队默认「项目私有」。私有项目在免费版只有 Team Owner 能看，同事打开会撞上登录墙（**HTTP 401**，跳转 `app.netlify.com/edge-access`）。
+- 仓库 **Settings → Pages**：Source = **Deploy from a branch**，Branch = `main`，目录 `/`（根目录）。
+- 合并进 `main` 后 GitHub Pages 自动构建，通常 1 分钟内完成；可用下面的命令查看：
+  ```powershell
+  gh api repos/Renaissan3e/daka-statistics/pages/builds/latest --jq '{status, commit: .commit}'
+  ```
+- 构建成功后，正式网址返回的就是仓库里的 `index.html` 原文，**不注入任何内容**。
 
-修法：**Project configuration → General → Visitor access → Project visibility**，把 Production deploys 改回 **Public**。
+### 2.2 没有 PR 预览
 
-### 2.2 Deploy Preview 可见性
+GitHub Pages 只为 `main` 构建，**不会给 PR 或分支生成预览网址**。需要看效果时：
 
-这是**另一个独立开关**，与 2.1 无关。它默认也是私有；预览链接打开后若显示 Netlify 登录页，需单独把预览可见性调成 public。免费版对 Deploy Preview 有额度限制。
+1. 本地用 `python -m http.server` 打开页面；
+2. 或让 Agent 用浏览器面板看本地页面并截图。
+
+不要再报告或期待 Deploy Preview。
+
+### 2.3 Netlify 已退役
+
+- 旧站 https://daka-statistics.netlify.app 仍可能在线，但内容已冻结，不再随仓库更新。
+- `netlify.toml` 里的 `ignore = "exit 0"` 会让 Netlify 跳过每次构建；删掉该行即可恢复旧站自动部署。
+- 要彻底关掉旧站，需在 Netlify 后台删除项目或停止构建（Agent 无 Netlify 权限）。
+- 比对已冻结的旧站时注意：Netlify 会注入含 `netlify.new` 的 3 行注释（位置会变），需按内容剥离后再比；GitHub Pages 没有这种注入。
 
 ## 3. 线上与本地比对
 
-### 3.1 先排除 Netlify 注入的内容
+### 3.1 GitHub Pages 不注入内容
 
-Netlify 会在返回的 HTML 里插入**仓库中并不存在**的内容。比对线上与本地时先排除，其余**应当逐字节一致**。
-
-**正式站**（2026-10-24 实测）：
-
-| 注入内容 | 位置 | 说明 |
-|---|---|---|
-| 3 行 HTML 注释（含 `netlify.new` 链接，共 325 字符） | `<head>` 里，`<meta charset="UTF-8">` 与 `<meta name="viewport">` 之间（当前落在第 5–7 行） | 纯注释，不可见、无副作用。**文案与位置都会变**（曾是一行 `<!-- netlify.new … -->` 挂在文档最开头，后来变成 3 行「This site is hosted on Netlify…」挪进 `<head>`），所以按「含 `netlify.new` 的注释」识别，**不要按行号或首行文字去匹配** |
-| `/.netlify/scripts/hud` | 文档末尾 | 「Powered by Netlify」角标脚本。已在项目设置里关闭角标，故当前**不再出现** |
-
-按内容剥离这条注释（位置会变，别写死行号）：
-
-```powershell
-$i = $html.IndexOf('netlify.new')
-$s = $html.LastIndexOf('<!--', $i); $e = $html.IndexOf('-->', $i) + 3
-$stripped = $html.Remove($s, $e - $s)   # 再删掉它留下的一个空行即可逐字节比对
-```
-
-**Deploy Preview** 另有**预览专用**注入，正式站没有（2026-10-25 实测：共多 4 行，整块位于 `</html>` 之后）：
-
-| 注入内容 | 位置 | 说明 |
-|---|---|---|
-| 4 行 `<div data-netlify-deploy-id="…" data-netlify-site-id="…" data-vcs="github" style="position:fixed">` | `</html>` 之后 | 预览评论工具的挂载点，**内部还包着**下面两行，整块都是预览专用 |
-| 块内一行 `<!-- This div is automatically inserted by Netlify for all Deploy Preview URLs. -->` | 上面那个 div 内部 | 纯注释 |
-| 块内一行 `<script async src="/.netlify/scripts/cdp"></script>` | 上面那个 div 内部 | 预览协作脚本 |
-
-预览站控制台里的 `ERR_CONNECTION_CLOSED` 通常来自 `/.netlify/scripts/cdp`，**不是页面本身的问题**——正式站的外部脚本数为 0、控制台报错为 0。
+正式站返回的就是仓库里的 `index.html` 原文，**线上与本地应逐字节一致**。比对前只需把本地行尾归一化为 LF（见 3.2），不需要剥离任何注释或脚本。
 
 ### 3.2 行尾一律 LF
 
@@ -101,11 +92,11 @@ $stripped = $html.Remove($s, $e - $s)   # 再删掉它留下的一个空行即�
 1. **开分支**：从 `main` 开 `feat/...`、`fix/...` 或 `docs/...` 分支。不得直接在 `main` 上开发（用户明确说「直接在 main 上改」时除外）。
 2. **修改并自检**：见第 6 节。
 3. **推分支**：提交并推送该功能分支。
-4. **建 PR**：向 `main` 创建 Pull Request，Netlify 会为其生成 Deploy Preview。
-5. **报告**：按下面的交付格式汇报，附 PR 地址和预览网址。
+4. **建 PR**：向 `main` 创建 Pull Request。GitHub Pages 不会为 PR 生成预览；需要看效果就在本地验证（见 2.2）。
+5. **报告**：按下面的交付格式汇报，附 PR 地址。
 6. **等批准**：停下来等用户在对话中明确批准。**未经批准不得合并。**
 7. **合并**：批准后合并 PR，**这一步由 Agent 执行**，不必让用户去 GitHub 手动点击。
-8. **验证**：等 Netlify 部署完成后，打开线上正式网址确认新版本真的生效，再报告实际部署状态。**不得把代码提交成功等同于网站部署成功。**
+8. **验证**：等 GitHub Pages 构建完成（`pages/builds/latest` 状态为 `built`），再打开正式网址确认新版本真的生效，最后报告实际部署状态。**不得把代码提交成功等同于网站部署成功。**
 
 回滚用 `git revert` / `git restore`，**禁止** `git push --force`。
 
@@ -116,7 +107,7 @@ $stripped = $html.Remove($s, $e - $s)   # 再删掉它留下的一个空行即�
 - 修改了哪些功能和文件
 - 执行了哪些检查及其结果
 - 还有哪些问题**没有验证**
-- Pull Request 地址和预览网址
+- Pull Request 地址（没有预览网址：GitHub Pages 只构建 `main`）
 - 是否需要用户执行合并发布
 
 ## 8. 权限红线
@@ -125,7 +116,7 @@ $stripped = $html.Remove($s, $e - $s)   # 再删掉它留下的一个空行即�
 
 - 自行合并 PR 或推送到 `main`（仅第 7.7 步用户已明确批准的情形除外）
 - 强制推送、删除远程分支、覆盖远程历史
-- 擅自修改仓库或部署平台的安全设置（含 2.1 / 2.2 的可见性开关）
+- 擅自修改仓库或部署平台的安全设置（含 GitHub Pages 的发布源、Netlify 旧站设置）
 - 把敏感数据提交到仓库
 
 ## 9. 已知易错点（改相关代码前先读）
